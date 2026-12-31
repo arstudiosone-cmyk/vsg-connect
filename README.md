@@ -9,7 +9,7 @@ Official community and discovery portal for Shaviyani Goidhoo, Maldives.
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Motion, Lucide Icons
 - **Backend / Auth / Database:** Firebase Authentication (Email/Password & Google Sign-In), Cloud Firestore, Firebase Storage (`storage.rules`), Cloud Messaging & consent-gated Analytics (`firebase-applet-config.json`, project `vsg-connect`, `(default)` database)
 - **Optional Express Server:** `server.ts` (security headers, rate limiting, and `/api/*` token verification for server-hosted deployments)
-- **Hosting:** Cloudflare Pages (static SPA output in `dist/`) + Pages Functions (`functions/api/[[path]].ts` for protected API routes and `functions/api/turnstile/verify.ts` for Turnstile)
+- **Hosting:** Cloudflare Pages (static SPA output in `dist/`) + Pages Functions (`functions/api/[[path]].ts` for protected API routes)
 
 ## Local Development
 
@@ -35,7 +35,6 @@ See `.env.example` for variable names only. Never commit real secrets or `.env` 
 - `FIREBASE_PROJECT_ID_OVERRIDE` *(optional server override)*: Explicitly overrides `projectId` from `firebase-applet-config.json` (`FIREBASE_PROJECT_ID` is used only as a fallback if that file cannot be read).
 - `APP_URL` *(server deployments only)*: Public origin URL.
 - `VITE_FIREBASE_VAPID_KEY` *(public client env var — optional until push notifications are enabled)*: Public Web Push certificate key pair generated in Firebase Console → **Project Settings → Cloud Messaging → Web Push certificates**. Safe to expose in client builds. Never put private VAPID keys or service account JSON files in `VITE_*` variables.
-- `VITE_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` *(optional)*: Cloudflare Turnstile keys for bot verification on public forms.
 
 ## PWA & Push Notifications Setup (Firebase Cloud Messaging)
 
