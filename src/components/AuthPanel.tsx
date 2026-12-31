@@ -14,11 +14,6 @@ import type { Language } from '../types/vsg';
 import { handleApiError } from '../utils/errorClassification';
 import { POLICY_ROUTE_PATHS, type PolicySlug } from '../utils/legalPolicies';
 import { BrandLogo } from './BrandLogo';
-import {
-  isTurnstileConfigured,
-  TurnstileWidget,
-  verifyTurnstileTokenWithServer,
-} from './TurnstileWidget';
 import { Button, FieldInput, GlassCard } from './ui/GlassPrimitives';
 import { useToast } from './ui/ToastProvider';
 
@@ -70,31 +65,9 @@ export function AuthPanel({
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-
-  const turnstileEnabled = isTurnstileConfigured();
   const hasEmailAuth = Boolean(onEmailSignIn || onEmailSignUp || onPasswordReset);
   const isBusy = busy || signInBusy;
   const visibleError = errorMsg || externalError;
-
-  const ensureTurnstile = async (action: string): Promise<boolean> => {
-    if (!turnstileEnabled) return true;
-    if (!turnstileToken) {
-      setErrorMsg(
-        lang === 'dv'
-          ? 'ސައިން އިން ކުރުމުގެ ކުރިން ވެރިފިކޭޝަން ފުރިހަމަކުރައްވާ.'
-          : 'Please complete the security check before continuing.',
-      );
-      return false;
-    }
-    const check = await verifyTurnstileTokenWithServer(turnstileToken, action);
-    if (!check.verified) {
-      setErrorMsg(check.error || 'Security verification failed. Please try again.');
-      setTurnstileToken(null);
-      return false;
-    }
-    return true;
-  };
 
   if (pendingVerificationEmail) {
     return (
@@ -240,8 +213,6 @@ export function AuthPanel({
       if (!onPasswordReset) return;
       setBusy(true);
       try {
-        const verified = await ensureTurnstile('auth_reset');
-        if (!verified) return;
         const ok = await onPasswordReset(trimmedEmail);
         if (ok !== false) {
           setResetSent(true);
@@ -278,8 +249,6 @@ export function AuthPanel({
       if (!onEmailSignUp) return;
       setBusy(true);
       try {
-        const verified = await ensureTurnstile('auth_signup');
-        if (!verified) return;
         const ok = await onEmailSignUp(trimmedEmail, password);
         if (ok !== false && onAuthComplete) {
           await onAuthComplete();
@@ -299,8 +268,6 @@ export function AuthPanel({
     if (!onEmailSignIn) return;
     setBusy(true);
     try {
-      const verified = await ensureTurnstile('auth_login');
-      if (!verified) return;
       const ok = await onEmailSignIn(trimmedEmail, password);
       if (ok !== false && onAuthComplete) {
         await onAuthComplete();
@@ -321,8 +288,6 @@ export function AuthPanel({
     setErrorMsg(null);
     setResetSent(false);
     try {
-      const verified = await ensureTurnstile('auth_login');
-      if (!verified) return;
       const ok = await onGoogleSignIn();
       if (ok !== false && onAuthComplete) {
         await onAuthComplete();
@@ -374,18 +339,6 @@ export function AuthPanel({
         </div>
       )}
 
-      {turnstileEnabled && (
-        <TurnstileWidget
-          action="auth_login"
-          lang={lang}
-          onVerify={(token) => {
-            setTurnstileToken(token);
-            setErrorMsg(null);
-          }}
-          onExpire={() => setTurnstileToken(null)}
-          onError={() => setTurnstileToken(null)}
-        />
-      )}
 
       {hasEmailAuth && (
         <>
@@ -524,7 +477,7 @@ export function AuthPanel({
               type="submit"
               size="lg"
               className="w-full"
-              disabled={isBusy || (turnstileEnabled && !turnstileToken)}
+              disabled={isBusy}
             >
               {isBusy ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -567,7 +520,7 @@ export function AuthPanel({
         variant={hasEmailAuth ? 'secondary' : 'primary'}
         size="lg"
         className="w-full"
-        disabled={isBusy || (turnstileEnabled && !turnstileToken)}
+        disabled={isBusy}
         onClick={handleGoogleClick}
       >
         <LogIn className="w-4 h-4" />
