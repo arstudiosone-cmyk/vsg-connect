@@ -111,7 +111,6 @@ export const bookingRequestSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
   customerPhone: z.string().trim().min(7).max(32).regex(SAFE_PHONE_RE, 'Invalid phone number.'),
   notes: z.string().trim().max(1000).optional(),
-  turnstileToken: z.string().trim().min(1).max(4096).optional(),
 });
 
 export const reviewSubmissionSchema = z.object({
@@ -119,7 +118,6 @@ export const reviewSubmissionSchema = z.object({
   targetId: z.string().regex(FIRESTORE_ID_RE, 'Invalid target identifier.'),
   rating: z.number().int().min(1, 'Rating must be between 1 and 5.').max(5, 'Rating must be between 1 and 5.'),
   comment: z.string().trim().min(5, 'Review comment must be at least 5 characters.').max(1000, 'Review comment must be 1000 characters or fewer.'),
-  turnstileToken: z.string().trim().min(1).max(4096).optional(),
 });
 
 export const newsSubmissionSchema = z.object({
@@ -153,11 +151,6 @@ export const notificationSendApiSchema = z.object({
   idempotencyKey: z.string().trim().min(8).max(120).regex(/^[a-zA-Z0-9_-]+$/),
   category: z.enum(['news', 'marketplace', 'bookings', 'events', 'system']).optional(),
   destination: z.string().trim().max(260).optional(),
-});
-
-export const turnstileVerifyApiSchema = z.object({
-  token: z.string().trim().min(10, 'Missing Turnstile verification token.').max(4096),
-  action: z.string().trim().min(1).max(64).regex(/^[a-zA-Z0-9_-]+$/).optional(),
 });
 
 export const mfaCodeApiSchema = z.object({
