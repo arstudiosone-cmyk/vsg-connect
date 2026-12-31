@@ -13,3 +13,4 @@ coverage/
 DRAFT_firestore.rules
 tmp/
 .wrangler/
+.dev.vars
