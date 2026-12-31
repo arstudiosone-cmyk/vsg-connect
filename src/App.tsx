@@ -339,8 +339,9 @@ function AppShell() {
   const isVisitorPreview = isSuperadmin && adminPreviewMode;
   const isBusinessPreview = businessPreviewMode && isActiveStaff && !isSuperadmin;
 
-  // Temporary rollout pause: preserve MFA implementation, but do not block portal access.
-  const isPortalMfaRequired = false;
+  // MFA rollout is paused by default. Allow an explicit build-time opt-in when ready.
+  const portalMfaFlag = String(import.meta.env.VITE_REQUIRE_PORTAL_MFA ?? '').trim().toLowerCase();
+  const isPortalMfaRequired = portalMfaFlag === 'true' || portalMfaFlag === '1';
 
   // Apply theme class on <html>
   useEffect(() => {
