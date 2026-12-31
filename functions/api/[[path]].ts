@@ -182,7 +182,7 @@ export async function onRequest({ request, env, params }: PagesContext): Promise
   }
 
   // Fail closed: protected APIs never use temporary or predictable fallback secrets.
-  if (missingBackendSecrets.length > 0) {
+  if (!sessionSecret || !encryptionKey || !serviceAccount) {
     return json(
       {
         error:
