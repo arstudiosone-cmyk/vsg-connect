@@ -233,7 +233,7 @@ function AppShell() {
   const [staffUsingPublicView, setStaffUsingPublicView] = useState(false);
   const [hasAdminGrant, setHasAdminGrant] = useState(false);
   const [serverVerifiedSuperadmin, setServerVerifiedSuperadmin] = useState(false);
-  const [serverMfaRequired, setServerMfaRequired] = useState(false);
+  const [, setServerMfaRequired] = useState(false);
   const [mfaVerified, setMfaVerified] = useState(false);
   const [hasEnrolledMfa, setHasEnrolledMfa] = useState(false);
   const [mfaLockedUntil, setMfaLockedUntil] = useState<number | null>(null);
@@ -339,7 +339,6 @@ function AppShell() {
   const isVisitorPreview = isSuperadmin && adminPreviewMode;
   const isBusinessPreview = businessPreviewMode && isActiveStaff && !isSuperadmin;
 
-  const envMfaFlag = String(import.meta.env.VITE_REQUIRE_PORTAL_MFA ?? '').trim().toLowerCase();
   // Temporary rollout pause: preserve MFA implementation, but do not block portal access.
   const isPortalMfaRequired = false;
 
