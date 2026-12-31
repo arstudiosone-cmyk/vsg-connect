@@ -30,7 +30,6 @@ import {
   mfaCodeApiSchema,
   mfaRecoveryCodeApiSchema,
   notificationSendApiSchema,
-  turnstileVerifyApiSchema,
 } from './src/utils/validationSchemas.ts';
 import { readJwtAudienceClaim } from './src/utils/vsgLogic.ts';
 
@@ -347,7 +346,6 @@ async function startServer() {
             'https://www.gstatic.com',
             'https://www.recaptcha.net',
             'https://www.googletagmanager.com',
-            'https://challenges.cloudflare.com',
           ],
           styleSrc: [
             "'self'",
@@ -376,7 +374,6 @@ async function startServer() {
             'https://*.google-analytics.com',
             'https://*.analytics.google.com',
             'https://www.googletagmanager.com',
-            'https://challenges.cloudflare.com',
             'wss://*.firebaseio.com',
             ...(IS_PRODUCTION ? [] : ['ws:', 'wss:']),
           ],
@@ -387,7 +384,6 @@ async function startServer() {
             'https://accounts.google.com',
             'https://www.google.com',
             'https://www.recaptcha.net',
-            'https://challenges.cloudflare.com',
           ],
           objectSrc: ["'none'"],
           baseUri: ["'self'"],
@@ -509,55 +505,6 @@ async function startServer() {
       mfaProvider: 'independent_totp_rfc6238',
       persistence: usePersistentAdapter ? 'firestore' : 'dev_memory',
     });
-  });
-
-  app.post('/api/turnstile/verify', formLimiter, async (req, res) => {
-    const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-    if (!secret) {
-      res.status(503).json({
-        verified: false,
-        error: 'Bot verification is not configured on this server.',
-        code: 'TURNSTILE_NOT_CONFIGURED',
-      });
-      return;
-    }
-
-    const parsed = turnstileVerifyApiSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        verified: false,
-        error: parsed.error.issues[0]?.message ?? 'Invalid verification payload.',
-      });
-      return;
-    }
-
-    try {
-      const formBody = new URLSearchParams({
-        secret,
-        response: parsed.data.token,
-        ...(req.ip ? { remoteip: req.ip } : {}),
-      });
-      const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: formBody.toString(),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!verifyRes.ok) {
-        res.status(502).json({ verified: false, error: 'Verification service unavailable.' });
-        return;
-      }
-      const outcome = (await verifyRes.json()) as { success?: boolean; action?: string };
-      const actionMatches =
-        !parsed.data.action || !outcome.action || outcome.action === parsed.data.action;
-      if (outcome.success === true && actionMatches) {
-        res.json({ verified: true });
-        return;
-      }
-      res.status(403).json({ verified: false, error: 'Bot verification failed. Please retry.' });
-    } catch {
-      res.status(502).json({ verified: false, error: 'Failed to contact verification service.' });
-    }
   });
 
   // ── Independent TOTP MFA Endpoints (Zero Firebase Identity Platform dependency) ──
