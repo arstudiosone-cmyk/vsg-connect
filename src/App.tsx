@@ -340,12 +340,8 @@ function AppShell() {
   const isBusinessPreview = businessPreviewMode && isActiveStaff && !isSuperadmin;
 
   const envMfaFlag = String(import.meta.env.VITE_REQUIRE_PORTAL_MFA ?? '').trim().toLowerCase();
-  const isPortalMfaRequired =
-    hasEnrolledMfa ||
-    serverMfaRequired ||
-    envMfaFlag === 'true' ||
-    envMfaFlag === '1' ||
-    (Boolean(import.meta.env.PROD) && envMfaFlag !== 'false' && envMfaFlag !== '0');
+  // Temporary rollout pause: preserve MFA implementation, but do not block portal access.
+  const isPortalMfaRequired = false;
 
   // Apply theme class on <html>
   useEffect(() => {
