@@ -9,7 +9,7 @@ Official community and discovery portal for Shaviyani Goidhoo, Maldives.
 - **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Motion, Lucide Icons
 - **Backend / Auth / Database:** Firebase Authentication (Email/Password & Google Sign-In), Cloud Firestore, Firebase Storage (`storage.rules`), Cloud Messaging & consent-gated Analytics (`firebase-applet-config.json`, project `vsg-connect`, `(default)` database)
 - **Optional Express Server:** `server.ts` (security headers, rate limiting, and `/api/*` token verification for server-hosted deployments)
-- **Hosting:** Cloudflare Pages (static SPA output in `dist/`) + Pages Functions (`functions/api/turnstile/verify.ts`)
+- **Hosting:** Cloudflare Pages (static SPA output in `dist/`) + Pages Functions (`functions/api/[[path]].ts` for protected API routes and `functions/api/turnstile/verify.ts` for Turnstile)
 
 ## Local Development
 
@@ -65,6 +65,26 @@ The client registration UI, Firestore rules (`notification_preferences`, `push_t
 4. **iOS / iPadOS Note:**
    - Apple supports Web Push on **iOS/iPadOS 16.4+** only after the user installs VSG Connect from **Safari → Share → Add to Home Screen** and opens the app from the Home Screen icon.
 
+## Required Cloudflare Pages Backend Secrets
+
+The Superadmin server-session check and protected `/api/*` routes run in **Cloudflare Pages Functions**. They require three runtime secrets. These are not created by GitHub, Vite build variables, or Firebase browser configuration.
+
+In **Cloudflare Dashboard → Workers & Pages → vsg-connect → Settings → Variables and Secrets**, add the following under the **Production** environment. Choose **Secret** for each one (not a `VITE_` variable):
+
+| Name | Value requirements | How to obtain it |
+| --- | --- | --- |
+| `SESSION_SECRET` | A permanent random string of at least 32 bytes | Generate with `openssl rand -hex 32` |
+| `MFA_ENCRYPTION_KEY` | A permanent 32-byte key, encoded as 64 hexadecimal characters | Generate with `openssl rand -hex 32` |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | The complete JSON contents of a Firebase service-account key for project `vsg-connect` | Firebase Console → Project settings → Service accounts → Generate new private key |
+
+**Important security notes:**
+- Paste the complete service-account JSON into the Cloudflare Secret value field. Do not upload the JSON file to GitHub, place it in `.env` committed to Git, or use a `VITE_` prefix.
+- Keep the generated `SESSION_SECRET` and `MFA_ENCRYPTION_KEY` stable across deployments. Do not regenerate `MFA_ENCRYPTION_KEY` after users have enrolled in MFA; existing encrypted authenticator secrets may become unreadable.
+- If a local Cloudflare Pages Functions environment is used, put local-only values in `.dev.vars` (already ignored by Git). Never commit `.dev.vars`.
+- These three secrets are required even while the temporary MFA enforcement switch is off. They secure session signing, encryption-at-rest support, and server-side Firebase role lookup.
+- Optional `REQUIRE_MFA` is a **Text** variable. Set it to `false` only while MFA enforcement is intentionally paused; set it to `true` when ready to enforce server-side MFA. Do not confuse this with the three required secrets.
+
+After adding or changing Production secrets, trigger a new Cloudflare Pages deployment so the Functions runtime receives the updated bindings. Then visit `/api/health`. The endpoint reports only the names of missing settings; it never returns secret values. A healthy configuration returns `"configured": true` and an empty `"missing"` array. If it lists a name, add or correct that exact Cloudflare secret.
 ## Cloudflare Pages Deployment
 
 - **Build command:** `bun run build` (or `npm run build`)
