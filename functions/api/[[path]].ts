@@ -165,22 +165,30 @@ export async function onRequest({ request, env, params }: PagesContext): Promise
     staffBasePath: env.STAFF_BASE_PATH ?? env.VITE_STAFF_BASE_PATH ?? null,
   });
 
+  const missingBackendSecrets = [
+    !sessionSecret ? 'SESSION_SECRET' : null,
+    !encryptionKey ? 'MFA_ENCRYPTION_KEY' : null,
+    !serviceAccount ? 'FIREBASE_SERVICE_ACCOUNT_JSON' : null,
+  ].filter((name): name is string => Boolean(name));
+
   if (apiPath === '/api/health' && method === 'GET') {
     return json({
       ok: true,
       runtime: 'cloudflare_pages_functions',
       mfaProvider: 'independent_totp_rfc6238',
-      configured: Boolean(sessionSecret && encryptionKey && serviceAccount),
+      configured: missingBackendSecrets.length === 0,
+      missing: missingBackendSecrets,
     });
   }
 
-  // Strictly fail closed if any required production secret is missing (NO ephemeral keys!)
-  if (!sessionSecret || !encryptionKey || !serviceAccount) {
+  // Fail closed: protected APIs never use temporary or predictable fallback secrets.
+  if (missingBackendSecrets.length > 0) {
     return json(
       {
         error:
-          'Security backend is missing required server secrets (SESSION_SECRET, MFA_ENCRYPTION_KEY, FIREBASE_SERVICE_ACCOUNT_JSON).',
+          'The security backend is not configured. Add the missing server-side secrets in the Cloudflare Pages Production environment.',
         code: 'BACKEND_SECRETS_NOT_CONFIGURED',
+        missing: missingBackendSecrets,
       },
       503,
     );
