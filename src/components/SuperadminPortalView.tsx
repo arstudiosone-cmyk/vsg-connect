@@ -266,6 +266,7 @@ export function SuperadminPortalView({
     Boolean(currentUser && isSuperadmin && isPrimaryOwnerEmail(currentUser.email) && getIdToken),
   );
   const [serverSessionFailed, setServerSessionFailed] = useState(false);
+  const [serverSessionError, setServerSessionError] = useState('');
   const [isPermanentOwnerSession, setIsPermanentOwnerSession] = useState(false);
   const [firestoreOnline, setFirestoreOnline] = useState<boolean | null>(null);
 
@@ -554,9 +555,29 @@ export function SuperadminPortalView({
           status: resp.status,
           contentType: resp.headers.get('content-type'),
         });
+        if (!resp.ok && probe === 'json_ok') {
+          const failure = (await resp.json().catch(() => ({}))) as {
+            error?: string;
+            code?: string;
+            missing?: string[];
+          };
+          const detail = [
+            failure.error,
+            Array.isArray(failure.missing) && failure.missing.length
+              ? `Missing Cloudflare secrets: ${failure.missing.join(', ')}.`
+              : '',
+            failure.code ? `Reference: ${failure.code}.` : '',
+          ].filter(Boolean).join(' ');
+          setServerSessionError(detail || `Server verification failed (HTTP ${resp.status}).`);
+          setServerSessionVerified(false);
+          setIsPermanentOwnerSession(false);
+          setServerSessionFailed(isPrimaryOwnerEmail(currentUserEmail));
+          return;
+        }
         if (probe === 'api_absent' || probe !== 'json_ok') {
           setServerSessionVerified(false);
           setIsPermanentOwnerSession(false);
+          setServerSessionError(probe === 'api_absent' ? 'The server verification endpoint is unavailable in this deployment.' : `Server verification returned an unexpected response (HTTP ${resp.status}).`);
           setServerSessionFailed(isPrimaryOwnerEmail(currentUserEmail));
           return;
         }
@@ -567,11 +588,13 @@ export function SuperadminPortalView({
         if (active) {
           const ok = Boolean(data.authorized);
           setServerSessionVerified(ok);
+          setServerSessionError(ok ? '' : 'This account is not authorized as a verified Superadmin.');
           setIsPermanentOwnerSession(Boolean(data.isPermanentOwner));
           setServerSessionFailed(!ok && isPrimaryOwnerEmail(currentUserEmail));
         }
       } catch {
         if (active) {
+          setServerSessionError('Could not contact the server verification endpoint. Check the deployment and try again.');
           setServerSessionVerified(false);
           setIsPermanentOwnerSession(false);
           setServerSessionFailed(isPrimaryOwnerEmail(currentUserEmail));
@@ -811,7 +834,7 @@ export function SuperadminPortalView({
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 {primaryGateBlocked
-                  ? 'Server session verification did not complete for this administrator account. Sign in again or return to the public site.'
+                  ? (serverSessionError || 'Server session verification did not complete for this administrator account. Sign in again or return to the public site.')
                   : staffMembership?.status === 'suspended'
                     ? 'Your staff privileges are currently suspended. Your personal VSG Connect user account remains active on the public site.'
                     : 'Only authorized Shaviyani Goidhoo Superadmins or appointed VSG Connect staff can access this workspace.'}
