@@ -45,7 +45,8 @@ export function isMfaEnforced(env: {
   const flag = (env.requireMfa ?? '').trim().toLowerCase();
   if (flag === 'true' || flag === '1') return true;
   if (flag === 'false' || flag === '0') return false;
-  return env.nodeEnv === 'production';
+  // Temporary rollout pause: MFA remains implemented but is not enforced by default.
+  return false;
 }
 
 export function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
