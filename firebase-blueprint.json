@@ -1,0 +1,574 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered VSG Connect community member, business owner, or administrator.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "dv"] },
+        "role": { "type": "string", "enum": ["resident", "business_owner", "moderator", "superadmin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredLanguage", "role", "status", "createdAt", "updatedAt"]
+    },
+    "SavedBusiness": {
+      "title": "SavedBusiness",
+      "description": "User's bookmarked business listing.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "businessName", "categorySlug", "createdAt", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Superadmin authorization record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "assignedBy": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "StaffRoleDefinition": {
+      "title": "StaffRoleDefinition",
+      "description": "Built-in or custom staff role template with default module permissions.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "isSystem": { "type": "boolean" },
+        "permissions": { "type": "object" },
+        "createdBy": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "name", "description", "isSystem", "permissions", "createdAt", "updatedAt"]
+    },
+    "StaffMembership": {
+      "title": "StaffMembership",
+      "description": "Promoted existing user's staff roles and granular permissions stored separately from users profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "primaryRoleKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "primaryRoleName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "roleIds": { "type": "array" },
+        "roleNames": { "type": "array" },
+        "permissions": { "type": "object" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "appointedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "appointedByEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "appointedAt": { "type": "string", "format": "date-time" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "primaryRoleKey", "primaryRoleName", "roleIds", "roleNames", "permissions", "status", "appointedByUid", "appointedByEmail", "appointedAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Append-only governance and staff permission audit trail.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "targetEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "targetName": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "actorUid", "actorEmail", "summary", "createdAt"]
+    },
+    "StaffActivityLog": {
+      "title": "StaffActivityLog",
+      "description": "Append-only staff editorial and moderation activity log.",
+      "type": "object",
+      "properties": {
+        "staffUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "staffEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "staffName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "module": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["staffUid", "staffEmail", "staffName", "module", "action", "summary", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Marketplace category configured by Superadmin.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameDv": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "descriptionEn": { "type": "string", "maxLength": 240 },
+        "descriptionDv": { "type": "string", "maxLength": 320 },
+        "iconName": { "type": "string", "maxLength": 48 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "nameEn", "nameDv", "sortOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Verified or pending Shaviyani Goidhoo business or service listing.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "nameDv": { "type": "string", "maxLength": 180 },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "taglineEn": { "type": "string", "maxLength": 180 },
+        "taglineDv": { "type": "string", "maxLength": 220 },
+        "descriptionEn": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "descriptionDv": { "type": "string", "maxLength": 2400 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "whatsapp": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "addressEn": { "type": "string", "maxLength": 200 },
+        "addressDv": { "type": "string", "maxLength": 240 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "openingHours": { "type": "string", "maxLength": 120 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "galleryUrls": { "type": "array" },
+        "productsServices": { "type": "array" },
+        "accommodationDetails": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "suspended", "rejected"] },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "nameEn", "categorySlug", "descriptionEn", "latitude", "longitude", "status", "isFeatured", "createdAt", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer enquiry or booking request sent to an approved business.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "businessOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "senderContact": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "checkInDate": { "type": "string", "maxLength": 40 },
+        "guests": { "type": "number" },
+        "status": { "type": "string", "enum": ["new", "replied", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "businessName", "businessOwnerUid", "senderUid", "senderName", "senderContact", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Place": {
+      "title": "Place",
+      "description": "Verified attraction, landmark, or public institution in Shaviyani Goidhoo.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "nameDv": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "enum": ["civic", "nature", "heritage", "harbour", "education", "health", "agriculture"] },
+        "summaryEn": { "type": "string", "maxLength": 400 },
+        "summaryDv": { "type": "string", "maxLength": 500 },
+        "historyEn": { "type": "string", "maxLength": 2000 },
+        "historyDv": { "type": "string", "maxLength": 2400 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "imageCredit": { "type": "string", "maxLength": 180 },
+        "isFeatured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "category", "summaryEn", "latitude", "longitude", "isFeatured", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "NewsItem": {
+      "title": "NewsItem",
+      "description": "Official island news article or public announcement.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "titleDv": { "type": "string", "maxLength": 220 },
+        "summaryEn": { "type": "string", "maxLength": 400 },
+        "summaryDv": { "type": "string", "maxLength": 500 },
+        "bodyEn": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "bodyDv": { "type": "string", "maxLength": 4800 },
+        "kind": { "type": "string", "enum": ["news", "announcement"] },
+        "priority": { "type": "string", "enum": ["normal", "important"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "imageCredit": { "type": "string", "maxLength": 180 },
+        "isPublished": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "bodyEn", "kind", "priority", "isPublished", "authorUid", "createdAt", "updatedAt"]
+    },
+    "EventItem": {
+      "title": "EventItem",
+      "description": "Community event or island schedule item.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "titleDv": { "type": "string", "maxLength": 200 },
+        "descriptionEn": { "type": "string", "maxLength": 1500 },
+        "descriptionDv": { "type": "string", "maxLength": 1800 },
+        "locationEn": { "type": "string", "maxLength": 160 },
+        "locationDv": { "type": "string", "maxLength": 200 },
+        "eventDate": { "type": "string", "maxLength": 40 },
+        "startTime": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 64 },
+        "isPublished": { "type": "boolean" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "locationEn", "eventDate", "isPublished", "authorUid", "createdAt", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Community photo or video submission pending or approved for public gallery.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleDv": { "type": "string", "maxLength": 180 },
+        "captionEn": { "type": "string", "maxLength": 500 },
+        "captionDv": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "enum": ["scenery", "culture", "food", "activities"] },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "mediaUrl": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "titleEn", "category", "mediaType", "mediaUrl", "status", "createdAt", "updatedAt"]
+    },
+    "ReviewItem": {
+      "title": "ReviewItem",
+      "description": "Moderated community review and rating for a verified business or island place.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["business", "place"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "targetName", "authorUid", "authorName", "rating", "comment", "status", "createdAt", "updatedAt"]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "Public-facing advertisement placement controlled by Superadmin.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleDv": { "type": "string", "maxLength": 180 },
+        "sponsorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "placement": { "type": "string", "enum": ["home_banner", "marketplace_top", "sidebar"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "targetUrl": { "type": "string", "maxLength": 500 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleEn", "sponsorName", "placement", "isActive", "createdAt", "updatedAt"]
+    },
+    "SiteConfigDoc": {
+      "title": "SiteConfigDoc",
+      "description": "Superadmin-controlled public CMS content, appearance, navigation, and platform settings.",
+      "type": "object",
+      "properties": {
+        "sectionKey": { "type": "string", "enum": ["home", "partners", "about", "navigation", "appearance", "settings"] },
+        "payload": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sectionKey", "payload", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "SitePartner": {
+      "title": "SitePartner",
+      "description": "Verified sponsor or partner logo displayed in the homepage marquee carousel (safe http(s) URL or raster PNG/JPEG/WebP/GIF data URI).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "logo_url": { "type": "string", "minLength": 1, "maxLength": 120000 },
+        "website_url": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["sponsors", "partners"] },
+        "relationship_label": { "type": "string", "maxLength": 48 },
+        "display_order": { "type": "number" },
+        "is_active": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "logo_url", "category", "display_order", "is_active", "created_at", "updated_at"]
+    },
+    "SiteDraft": {
+      "title": "SiteDraft",
+      "description": "Admin-only unpublished CMS draft snapshot before live publishing.",
+      "type": "object",
+      "properties": {
+        "draftKey": { "type": "string", "enum": ["cms"] },
+        "payload": { "type": "object" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["draftKey", "payload", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Publicly visible or draft Visit Shaviyani Goidhoo team profile shown on About Us.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "position": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "bio": { "type": "string", "maxLength": 600 },
+        "responsibilities": { "type": "array" },
+        "photoUrl": { "type": "string", "maxLength": 260000 },
+        "socialLinks": { "type": "object" },
+        "displayOrder": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "position", "bio", "responsibilities", "displayOrder", "isPublished", "createdAt", "updatedAt"]
+    },
+    "TeamApplication": {
+      "title": "TeamApplication",
+      "description": "Voluntary team application submitted from the public Join Our Team form, readable only by Superadmins.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactNumber": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "livingInGoidhoo": { "type": "boolean" },
+        "areasOfInterest": { "type": "array" },
+        "reasonToJoin": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "skillsExperience": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "availability": { "type": "string", "maxLength": 200 },
+        "portfolioUrl": { "type": "string", "maxLength": 500 },
+        "acceptedVoluntaryTerms": { "type": "boolean" },
+        "confirmedAccuracy": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["new", "under_review", "shortlisted", "accepted", "rejected"] },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "contactNumber", "livingInGoidhoo", "areasOfInterest", "reasonToJoin", "skillsExperience", "acceptedVoluntaryTerms", "confirmedAccuracy", "status", "createdAt", "updatedAt"]
+    },
+    "PageConfiguration": {
+      "title": "PageConfiguration",
+      "description": "Published section ordering, visibility, custom editorial blocks, and content overrides per public page.",
+      "type": "object",
+      "properties": {
+        "pageId": { "type": "string", "enum": ["home", "about", "gallery", "marketplace"] },
+        "sections": { "type": "array" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pageId", "sections", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "NotificationPreferences": {
+      "title": "NotificationPreferences",
+      "description": "User opt-in state and per-category push notification preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pushEnabled": { "type": "boolean" },
+        "categories": { "type": "object" },
+        "permissionState": { "type": "string", "enum": ["default", "granted", "denied", "unsupported"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "pushEnabled", "categories", "permissionState", "createdAt", "updatedAt"]
+    },
+    "PushDeviceToken": {
+      "title": "PushDeviceToken",
+      "description": "FCM Web Push device registration token bound to a verified user account (doc ID is deterministic hash).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "token": { "type": "string", "minLength": 20, "maxLength": 4096 },
+        "platform": { "type": "string", "enum": ["web", "android_pwa", "ios_pwa", "desktop_pwa"] },
+        "userAgentSummary": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "lastError": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "token", "platform", "isActive", "createdAt", "updatedAt"]
+    },
+    "PushNotification": {
+      "title": "PushNotification",
+      "description": "Superadmin-managed push notification draft, schedule, queue entry, and FCM dispatch history record.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 90 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 260 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["news", "marketplace", "bookings", "events", "system"] },
+        "destination": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "audienceType": { "type": "string", "enum": ["all_subscribed", "role_group", "specific_users"] },
+        "targetRoles": { "type": "array" },
+        "targetUserUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["draft", "scheduled", "awaiting_sender", "sending", "accepted_by_fcm", "partial_failure", "failed", "cancelled"] },
+        "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 120 },
+        "scheduledFor": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "stats": { "type": "object" },
+        "errorSummary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "destination", "audienceType", "status", "idempotencyKey", "createdByUid", "createdByEmail", "stats", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account profiles and roles (owner, authorized staff viewer, or Superadmin read only)."
+    },
+    "/users/{userId}/saved/{businessId}": {
+      "schema": { "$ref": "#/entities/SavedBusiness" },
+      "description": "User's saved businesses subcollection."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Superadmin access grant documents."
+    },
+    "/staff_roles/{roleId}": {
+      "schema": { "$ref": "#/entities/StaffRoleDefinition" },
+      "description": "Built-in and custom staff role templates managed strictly by Superadmins."
+    },
+    "/staff_memberships/{uid}": {
+      "schema": { "$ref": "#/entities/StaffMembership" },
+      "description": "Authoritative staff appointments and granular permission matrices isolated from ordinary user profiles."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable audit log of staff appointments, role/permission updates, suspensions, removals, and governance actions."
+    },
+    "/staff_activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/StaffActivityLog" },
+      "description": "Immutable log of staff content, moderation, and operational actions."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Marketplace categories."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Local business and service directory listings."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Customer enquiries and booking requests to businesses."
+    },
+    "/places/{placeId}": {
+      "schema": { "$ref": "#/entities/Place" },
+      "description": "Verified island places, landmarks, and attractions."
+    },
+    "/news/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsItem" },
+      "description": "Local news and announcements."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/EventItem" },
+      "description": "Upcoming island events."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Community photo and video submissions."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ReviewItem" },
+      "description": "Moderated user reviews and ratings."
+    },
+    "/ads/{adId}": {
+      "schema": { "$ref": "#/entities/Advertisement" },
+      "description": "Advertisement placements."
+    },
+    "/site_config/{docId}": {
+      "schema": { "$ref": "#/entities/SiteConfigDoc" },
+      "description": "Superadmin-editable website content, navigation, appearance, and settings."
+    },
+    "/site_partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/SitePartner" },
+      "description": "Homepage Sponsors & Partners logos managed by Superadmin."
+    },
+    "/site_drafts/{draftId}": {
+      "schema": { "$ref": "#/entities/SiteDraft" },
+      "description": "Admin-only unpublished CMS drafts isolated from public readers."
+    },
+    "/team_members/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Visit Shaviyani Goidhoo team member and role profiles managed by Superadmins."
+    },
+    "/team_applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/TeamApplication" },
+      "description": "Public voluntary team applications isolated for Superadmin review only."
+    },
+    "/page_configurations/{pageId}": {
+      "schema": { "$ref": "#/entities/PageConfiguration" },
+      "description": "Published public page section order and editorial block overrides."
+    },
+    "/page_configuration_drafts/{pageId}": {
+      "schema": { "$ref": "#/entities/PageConfiguration" },
+      "description": "Admin-only unpublished Page Builder drafts prior to live publish."
+    },
+    "/notification_preferences/{userId}": {
+      "schema": { "$ref": "#/entities/NotificationPreferences" },
+      "description": "Private per-user push notification preferences readable by owner or Superadmin."
+    },
+    "/push_tokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/PushDeviceToken" },
+      "description": "Device push registration tokens isolated to owner and Superadmin backend dispatch."
+    },
+    "/push_notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/PushNotification" },
+      "description": "Superadmin-only push notification drafts, schedules, queued dispatches, and delivery history."
+    }
+  }
+}

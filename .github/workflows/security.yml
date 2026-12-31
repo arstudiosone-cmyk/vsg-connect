@@ -1,0 +1,38 @@
+name: Security Audit & Secret Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Gitleaks Secret Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks and save redacted report
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/repo" -v "${{ runner.temp }}:/reports" zricethezav/gitleaks:latest git /repo --redact --report-format json --report-path /reports/gitleaks.json --exit-code 1 || true
+          if [ -f "${{ runner.temp }}/gitleaks.json" ]; then
+            jq -r '.[] | "rule=\(.RuleID) file=\(.File) commit=\(.Commit) line=\(.StartLine) description=\(.Description)"' "${{ runner.temp }}/gitleaks.json"
+            test "$(jq 'length' "${{ runner.temp }}/gitleaks.json")" -eq 0
+          fi
+
+  dependency-audit:
+    name: Dependency Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun update minimatch @isaacs/nonrecursive-glob-match
+      - run: bun audit

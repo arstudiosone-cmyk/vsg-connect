@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.pw/
+.pw2/
+.playwright-cli/
+*.tsbuildinfo
+DRAFT_firestore.rules
+tmp/
+.wrangler/

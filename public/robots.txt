@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /superadmin
+Disallow: /superadmin/
+Disallow: /staff
+Disallow: /staff/
+Disallow: /business
+Disallow: /business/
+Disallow: /profile
+Disallow: /profile/
+Disallow: /api/
+
+Sitemap: https://vsg-connect.pages.dev/sitemap.xml

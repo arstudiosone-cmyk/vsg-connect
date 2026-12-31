@@ -1,0 +1,4 @@
+# Reviewed false positives in the public Firebase client configuration and
+# the non-secret localStorage consent-key identifier. Do not add real secrets here.
+d45ab57921526f43f5e09de4300c5975a6f3f8a7:src/utils/privacyConsent.ts:generic-api-key:1
+d45ab57921526f43f5e09de4300c5975a6f3f8a7:firebase-applet-config.json:gcp-api-key:4

@@ -1,0 +1,36 @@
+{
+  "id": "/",
+  "name": "VSG Connect",
+  "short_name": "VSG Connect",
+  "description": "Discover. Connect. Experience Goidhoo. The official digital platform for Shaviyani Goidhoo, Maldives — connecting community, local businesses, tourism, news, and island services.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "theme_color": "#050d16",
+  "background_color": "#050d16",
+  "categories": ["lifestyle", "travel", "social", "news"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

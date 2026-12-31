@@ -1,0 +1,6 @@
+{
+  "name": "VSG Connect",
+  "description": "Discover. Connect. Experience Goidhoo. The official digital platform for Shaviyani Goidhoo, Maldives — connecting community, local businesses, tourism, news, and island services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

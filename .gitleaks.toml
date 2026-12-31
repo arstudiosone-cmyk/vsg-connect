@@ -1,0 +1,8 @@
+[allowlist]
+description = "Known non-secret public Firebase browser configuration and historical MFA example placeholder. Firebase web API keys are public client identifiers and must be restricted by HTTP referrer and API in Google Cloud Console; they are not service-account credentials."
+fingerprints = [
+  "7bf8d8cfc70a1f49c24a5aee09623cdbc72c7e85:.env.example:generic-api-key:50",
+  "464516b2b7145f68fa9a3c5c5932fb92e61fb856:firebase-applet-config.json:gcp-api-key:4",
+  "3e420bb9eb92c571c6c88c1e260aff79aedf9126:firebase-applet-config.json:gcp-api-key:4",
+  "3e420bb9eb92c571c6c88c1e260aff79aedf9126:src/lib/firebase.ts:gcp-api-key:23",
+]

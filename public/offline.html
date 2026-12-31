@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050d16" />
+    <title>Offline — VSG Connect</title>
+    <link rel="icon" type="image/png" href="/pwa-192x192.png" />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background: #050d16;
+        color: #f1f5f9;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .glow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 22% 18%, rgba(20, 184, 166, 0.16), transparent 45%),
+          radial-gradient(circle at 80% 78%, rgba(14, 165, 233, 0.14), transparent 48%);
+      }
+      .card {
+        position: relative;
+        max-width: 26rem;
+        width: 100%;
+        padding: 2rem 1.75rem;
+        border-radius: 1.25rem;
+        background: rgba(11, 22, 35, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 24px 56px -22px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        text-align: center;
+      }
+      .logo {
+        width: 84px;
+        height: auto;
+        display: block;
+        margin: 0 auto 1.25rem;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .subtitle {
+        margin: 0 0 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #2dd4bf;
+      }
+      p {
+        margin: 0 0 1.5rem;
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: #cbd5e1;
+      }
+      button {
+        appearance: none;
+        border: 1px solid rgba(45, 212, 191, 0.35);
+        background: linear-gradient(to bottom, #14b8a6, #0d9488);
+        color: #ffffff;
+        font-size: 0.875rem;
+        font-weight: 600;
+        padding: 0.7rem 1.4rem;
+        border-radius: 0.75rem;
+        cursor: pointer;
+        box-shadow: 0 10px 22px -8px rgba(13, 148, 136, 0.45);
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glow" aria-hidden="true"></div>
+    <main class="card" role="main">
+      <img
+        src="/assets/aistudio/1000090473_62f680a5.png"
+        alt="Visit Shaviyani Goidhoo"
+        class="logo"
+      />
+      <div class="subtitle">VSG Connect</div>
+      <h1>You are currently offline</h1>
+      <p>
+        We could not reach VSG Connect right now. Check your mobile data or Wi-Fi connection and try again.
+      </p>
+      <button type="button" onclick="window.location.reload()">Try Again</button>
+    </main>
+  </body>
+</html>
