@@ -14,6 +14,7 @@ import {
 import { getPortalRouteConfig } from './src/utils/adminRoute.ts';
 import {
   isAllowedOriginWeb,
+  isMfaEnforced,
   isVerifiedPrimaryOwnerClaims,
   normalizeEmail,
   parseSessionSecret,
@@ -52,8 +53,11 @@ function resolveFirebaseProjectId(): string {
 
 const FIREBASE_PROJECT_ID = resolveFirebaseProjectId();
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-// Temporary rollout pause: keep MFA code available for later reactivation, but disable enforcement.
-const MFA_REQUIRED = false;
+// MFA is paused by default; an explicit REQUIRE_MFA=true/1 opts back in.
+const MFA_REQUIRED = isMfaEnforced({
+  nodeEnv: process.env.NODE_ENV,
+  requireMfa: process.env.REQUIRE_MFA,
+});
 const PORTAL_ROUTES = getPortalRouteConfig({
   adminBasePath: process.env.ADMIN_BASE_PATH ?? process.env.VITE_ADMIN_BASE_PATH ?? null,
   staffBasePath: process.env.STAFF_BASE_PATH ?? process.env.VITE_STAFF_BASE_PATH ?? null,
