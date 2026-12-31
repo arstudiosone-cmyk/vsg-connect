@@ -14,7 +14,6 @@ import {
 import { getPortalRouteConfig } from './src/utils/adminRoute.ts';
 import {
   isAllowedOriginWeb,
-  isMfaEnforced,
   isVerifiedPrimaryOwnerClaims,
   normalizeEmail,
   parseSessionSecret,
