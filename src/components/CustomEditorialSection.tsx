@@ -49,7 +49,7 @@ export function CustomEditorialSection({
           <div className={resolved ? 'grid grid-cols-1 lg:grid-cols-12 items-stretch' : ''}>
             {resolved && (
               <div className="lg:col-span-5 flex flex-col justify-between bg-slate-950/5 dark:bg-black/20">
-                <PublicMediaAperture depth={12} className="h-56 sm:h-64 lg:h-full lg:min-h-[260px]">
+                <PublicMediaAperture depth={12} className="h-40 sm:h-64 lg:h-full lg:min-h-[260px]">
                   <ResilientImage
                     src={resolved.url}
                     alt={title}
@@ -68,7 +68,7 @@ export function CustomEditorialSection({
               </div>
             )}
 
-            <div className={`${resolved ? 'lg:col-span-7' : ''} p-6 sm:p-8 space-y-4 flex flex-col justify-center`}>
+            <div className={`${resolved ? 'lg:col-span-7' : ''} p-4 sm:p-8 space-y-3 sm:space-y-4 flex flex-col justify-center`}>
               {subtitle && (
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-teal-700 dark:text-teal-300">
                   {subtitle}

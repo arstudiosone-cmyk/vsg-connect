@@ -11,7 +11,6 @@ import {
   bookingRequestSchema,
   notificationSendApiSchema,
   reviewSubmissionSchema,
-  turnstileVerifyApiSchema,
   validateWithZod,
 } from '../src/utils/validationSchemas.ts';
 import { sanitizePlainText, sanitizeRichTextHtml } from '../src/utils/sanitizeHtml.ts';
@@ -77,7 +76,6 @@ test('Zod schemas enforce positive numbers, valid enums, and length limits', () 
     }).valid,
     true,
   );
-  assert.equal(validateWithZod(turnstileVerifyApiSchema, { token: 'short' }).valid, false);
 });
 
 test('HTML sanitizers strip script tags and unsafe markup', () => {

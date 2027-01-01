@@ -64,6 +64,7 @@ import {
   PublicHeaderBrandScale,
   PublicHeaderScrollProgress,
 } from './components/public/PublicMotion';
+import { NightToDayBackdrop } from './components/public/NightToDayBackdrop';
 import {
   PUBLIC_MOTION_EASE,
   PUBLIC_PAGE_TRANSITION_S,
@@ -84,10 +85,12 @@ import {
   refreshCurrentUser,
   sendPasswordResetEmailToUser,
   sendVerificationEmailToUser,
+  signInWithCustomTokenAuth,
   signInWithEmailPassword,
   signInWithGoogle,
   testConnection,
 } from './lib/firebase';
+import { authenticateWithPasskeyApi } from './lib/passkeyClient';
 import {
   checkAdminGrant,
   fetchActiveAds,
@@ -967,6 +970,39 @@ function AppShell() {
     return attempt;
   }, [lang, toast]);
 
+  const handlePasskeySignIn = useCallback(
+    async (email?: string): Promise<boolean> => {
+      setSignInBusy(true);
+      setAuthNotice(null);
+      try {
+        const result = await authenticateWithPasskeyApi(email);
+        if (!result.customToken) {
+          const msg =
+            'Passkey verified, but full sign-in requires Firebase Admin service account credentials on this server. Please use Continue with Google locally.';
+          setAuthNotice(msg);
+          toast.error(msg);
+          return false;
+        }
+        adminSessionTokenRef.current = result.adminSessionToken;
+        setAdminSessionToken(result.adminSessionToken);
+        await signInWithCustomTokenAuth(result.customToken);
+        toast.success(lang === 'dv' ? 'ޕާސްކީއިން ސައިން އިން ކުރެވިއްޖެ.' : 'Signed in with passkey.');
+        return true;
+      } catch (err) {
+        const msg =
+          err instanceof Error && err.message.trim()
+            ? err.message
+            : 'Passkey sign-in failed. Use Google Sign-In instead.';
+        setAuthNotice(msg);
+        toast.error(msg);
+        return false;
+      } finally {
+        setSignInBusy(false);
+      }
+    },
+    [lang, toast],
+  );
+
   const handleEmailSignIn = useCallback(
     async (email: string, password: string): Promise<boolean> => {
       setSignInBusy(true);
@@ -1445,6 +1481,7 @@ function AppShell() {
             }
             onSwitchToPublicSite={returnToPublicSite}
             onSignIn={handleSignIn}
+            onPasskeySignIn={handlePasskeySignIn}
             onEmailSignIn={handleEmailSignIn}
             onEmailSignUp={handleEmailSignUp}
             onPasswordReset={handlePasswordReset}
@@ -1487,8 +1524,8 @@ function AppShell() {
   const appInitReady = publicReady && authReady;
 
   return (
-    <div className="vsg-public-shell relative isolate min-h-[100svh] w-full overflow-x-clip bg-[#f2f6f5] dark:bg-[#050d16] text-slate-900 dark:text-slate-100 flex flex-col">
-      <div aria-hidden="true" className="vsg-aurora-bg" />
+    <div className="relative isolate min-h-[100svh] w-full overflow-x-clip bg-[#f2f6f5] dark:bg-[#050d16] text-slate-900 dark:text-slate-100 flex flex-col">
+      <NightToDayBackdrop />
       {!splashDone && (
         <SplashScreen
           ready={appInitReady}
@@ -1542,8 +1579,8 @@ function AppShell() {
       )}
       {/* Floating 3-Zone Top Navigation */}
       <div
-        className={`sticky z-40 max-w-7xl w-full mx-auto px-4 sm:px-6 pointer-events-none transition-[top] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          scrolledHeader ? 'top-2.5' : 'top-3.5'
+        className={`sticky z-40 max-w-7xl w-full mx-auto px-2.5 sm:px-6 pointer-events-none transition-[top] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          scrolledHeader ? 'top-2 sm:top-2.5' : 'top-2 sm:top-3.5'
         }`}
       >
         <header
@@ -1553,18 +1590,18 @@ function AppShell() {
               : ''
           }`}
         >
-          <div className="relative px-4 sm:px-5 h-14 flex items-center justify-between gap-6">
+          <div className="relative px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
             {/* Zone 1: Official Visit Shaviyani Goidhoo Emblem + Brand Name */}
             <button
               type="button"
               onClick={() => navigateToSection('home')}
-              className="inline-flex items-center gap-2.5 text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-2 text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
             >
               <PublicHeaderBrandScale>
                 <BrandLogo size="nav" />
-                <span className="inline-flex items-baseline gap-1.5">
+                <span className="inline-flex items-baseline gap-2">
                   <span>{navCfg.brandName}</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-teal-600 dark:text-teal-400 leading-none">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-teal-600 dark:text-teal-400 leading-none">
                     Beta
                   </span>
                 </span>
@@ -1574,7 +1611,7 @@ function AppShell() {
             {/* Zone 2: 5 Clean Single-Line Nav Links with Liquid Indicator */}
             <nav
               aria-label="Primary navigation"
-              className="hidden md:flex items-center gap-0.5 lg:gap-1 text-xs lg:text-sm font-medium"
+              className="hidden md:flex items-center gap-2 text-xs lg:text-sm font-medium"
             >
               {navLinks.map((item) => {
                 const Icon = item.icon;
@@ -1584,7 +1621,7 @@ function AppShell() {
                     key={item.id}
                     type="button"
                     onClick={() => navigateToSection(item.id)}
-                    className={`relative isolate px-2.5 lg:px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
+                    className={`relative isolate px-4 py-2 rounded-xl inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
                       isActive
                         ? 'text-teal-700 dark:text-white'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-900/5 dark:hover:bg-white/8'
@@ -1593,7 +1630,7 @@ function AppShell() {
                     {isActive && (
                       <motion.span
                         layoutId="vsg-nav-pill"
-                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                        transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
                         className="absolute inset-0 rounded-xl bg-teal-500/14 dark:bg-white/14 border border-teal-500/28 dark:border-white/18 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] z-0"
                       />
                     )}
@@ -1645,41 +1682,32 @@ function AppShell() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="md:hidden border-t border-slate-900/10 dark:border-white/10 px-3 py-3 space-y-1.5"
+                className="md:hidden border-t border-slate-900/10 dark:border-white/10 px-2.5 py-2.5 space-y-2 max-h-[calc(100svh-5rem)] overflow-y-auto"
               >
-                <div className="px-2 pb-2 mb-1 border-b border-slate-900/8 dark:border-white/8 flex items-center gap-3">
-                  <BrandLogo size="sm" />
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate flex items-baseline gap-1.5">
-                      <span>{navCfg.brandName}</span>
-                      <span className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-teal-600 dark:text-teal-400 leading-none shrink-0">
-                        Beta
-                      </span>
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      Shaviyani Goidhoo, Maldives
-                    </p>
-                  </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {navLinks.map((item, idx) => {
+                    const Icon = item.icon;
+                    const isActive = !activePolicySlug && section === item.id;
+                    const isLastOdd = navLinks.length % 2 === 1 && idx === navLinks.length - 1;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => navigateToSection(item.id)}
+                        className={`w-full min-h-[42px] text-start px-3 py-2 rounded-xl text-[13px] font-medium flex items-center gap-2 transition-colors cursor-pointer ${
+                          isLastOdd ? 'col-span-2' : ''
+                        } ${
+                          isActive
+                            ? 'bg-gradient-to-b from-teal-500 to-teal-600 text-white shadow-sm'
+                            : 'text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/8'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                {navLinks.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = !activePolicySlug && section === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => navigateToSection(item.id)}
-                      className={`w-full min-h-[44px] text-start px-3.5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2.5 transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-gradient-to-b from-teal-500 to-teal-600 text-white shadow-sm'
-                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/8'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
                 <div className="pt-2 border-t border-slate-900/10 dark:border-white/10 flex flex-wrap gap-2">
                   {!isVisitorPreview && isActiveStaff && (
                     <Button
@@ -1715,14 +1743,14 @@ function AppShell() {
       </div>
 
       {/* Main Content Container */}
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3 sm:pt-5">
         {/* Clean Liquid Glass Island Utility Toolbar (Search, EN/ދިވެހި, Theme, Business Portal) */}
-        <div className="flex items-center justify-between gap-2 mb-6 pb-3.5 border-b border-slate-900/8 dark:border-white/10">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-3.5 sm:mb-6 pb-2.5 sm:pb-3.5 border-b border-slate-900/8 dark:border-white/10">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label={copy.searchButton}
-            className="glass-control liquid-specular px-3 sm:px-4 py-2 min-h-[38px] rounded-xl text-xs sm:text-sm text-slate-700 dark:text-slate-200 inline-flex items-center gap-2 hover:border-teal-500/40 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+            className="glass-control liquid-specular px-2.5 sm:px-4 py-1.5 sm:py-2 min-h-[36px] sm:min-h-[38px] rounded-xl text-xs sm:text-sm text-slate-700 dark:text-slate-200 inline-flex items-center gap-2 hover:border-teal-500/40 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
           >
             <Search className="w-3.5 h-3.5 text-teal-500 shrink-0" />
             <span className="hidden sm:inline">{copy.searchButton}</span>
@@ -1737,7 +1765,7 @@ function AppShell() {
                 setLang((prev) => (prev === 'en' ? 'dv' : 'en'));
               }}
               aria-label="Switch language between English and Dhivehi"
-              className="glass-control px-2.5 sm:px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-medium inline-flex items-center gap-1.5 hover:border-teal-500/40 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+              className="glass-control px-2 sm:px-3.5 py-1.5 sm:py-2 min-h-[36px] sm:min-h-[38px] rounded-xl text-xs font-medium inline-flex items-center gap-1.5 hover:border-teal-500/40 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
             >
               <Globe className="w-3.5 h-3.5 text-teal-500 shrink-0" />
               <span>{lang === 'en' ? 'ދިވެހި' : 'English'}</span>
@@ -1751,7 +1779,7 @@ function AppShell() {
                 setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
               }}
               aria-label="Toggle dark and light theme"
-              className="glass-control px-2.5 sm:px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-medium inline-flex items-center gap-1.5 hover:border-teal-500/40 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+              className="glass-control px-2 sm:px-3.5 py-1.5 sm:py-2 min-h-[36px] sm:min-h-[38px] rounded-xl text-xs font-medium inline-flex items-center gap-1.5 hover:border-teal-500/40 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
             >
               {theme === 'dark' ? (
                 <>
@@ -1769,7 +1797,7 @@ function AppShell() {
             <button
               type="button"
               onClick={handleOpenBusinessPortal}
-              className={`glass-control px-2.5 sm:px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-medium inline-flex items-center gap-1.5 hover:border-teal-500/40 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`glass-control px-2 sm:px-3.5 py-1.5 sm:py-2 min-h-[36px] sm:min-h-[38px] rounded-xl text-xs font-medium inline-flex items-center gap-1.5 hover:border-teal-500/40 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0 ${
                 publicUserSummary ? 'md:hidden' : ''
               }`}
             >
@@ -1782,7 +1810,7 @@ function AppShell() {
               <button
                 type="button"
                 onClick={handleOpenStaffWorkspace}
-                className="glass-control border-teal-500/40 bg-teal-500/12 px-2.5 sm:px-3.5 py-2 min-h-[38px] rounded-xl text-xs font-semibold text-teal-700 dark:text-teal-300 inline-flex items-center gap-1.5 hover:border-teal-400 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+                className="glass-control border-teal-500/40 bg-teal-500/12 px-2 sm:px-3.5 py-1.5 sm:py-2 min-h-[36px] sm:min-h-[38px] rounded-xl text-xs font-semibold text-teal-700 dark:text-teal-300 inline-flex items-center gap-1.5 hover:border-teal-400 transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-teal-500 shrink-0" />
                 <span className="sm:hidden">Staff</span>
@@ -1956,11 +1984,11 @@ function AppShell() {
       </main>
 
       {/* Public Multi-Column Liquid Glass Footer */}
-      <footer className="relative z-10 border-t border-slate-900/10 dark:border-white/10 mt-14 bg-white/30 dark:bg-[#050d16]/55 backdrop-blur-md pb-[calc(6.25rem+env(safe-area-inset-bottom))] md:pb-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <footer className="relative z-10 border-t border-slate-900/10 dark:border-white/10 mt-8 sm:mt-14 bg-white/30 dark:bg-[#050d16]/55 backdrop-blur-md pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5 sm:space-y-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-5 lg:gap-8">
             {/* Brand & Community Initiative */}
-            <div className="space-y-3 sm:col-span-2 lg:col-span-1">
+            <div className="space-y-2 sm:space-y-3 col-span-2 lg:col-span-1">
               <div className="flex items-center gap-3">
                 <BrandLogo size="md" />
                 <div>
@@ -1976,9 +2004,7 @@ function AppShell() {
                 </div>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs">
-                {pickLocalizedText(lang, navCfg.taglineEn, navCfg.taglineDv).replace(/\.+$/, '')}. A
-                voluntary community digital platform by Visit Shaviyani Goidhoo connecting locals,
-                visitors, and island businesses.
+                {pickLocalizedText(lang, navCfg.taglineEn, navCfg.taglineDv)}
               </p>
             </div>
 
@@ -2066,11 +2092,11 @@ function AppShell() {
             </div>
 
             {/* Contact */}
-            <div className="space-y-2.5">
+            <div className="space-y-2.5 col-span-2 lg:col-span-1 pt-2 lg:pt-0 border-t border-slate-900/8 dark:border-white/8 lg:border-t-0">
               <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                 Contact &amp; Community
               </h2>
-              <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
+              <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 lg:block lg:space-y-2 text-xs text-slate-700 dark:text-slate-300">
                 <li>
                   <button
                     type="button"
@@ -2097,7 +2123,7 @@ function AppShell() {
             </div>
           </div>
 
-          <div className="pt-5 border-t border-slate-900/10 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="pt-5 border-t border-slate-900/10 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
             <p>© {new Date().getFullYear()} Visit Shaviyani Goidhoo. All rights reserved.</p>
             <p>
               Optional analytics remain off unless enabled in{' '}
@@ -2135,18 +2161,22 @@ function AppShell() {
       />
 
       {/* Mobile Bottom Hovering Navigation Bar */}
-      <div className="fixed bottom-0 inset-x-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 md:hidden pointer-events-none">
+      <div className="fixed bottom-0 inset-x-2.5 sm:inset-x-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 md:hidden pointer-events-none">
         <nav
           aria-label="Mobile bottom navigation"
-          className="pointer-events-auto max-w-md mx-auto glass-nav liquid-specular rounded-2xl px-1 py-1.5 shadow-[0_14px_34px_-10px_rgba(2,6,23,0.45)]"
+          className="pointer-events-auto max-w-md mx-auto glass-nav liquid-specular rounded-2xl px-1 py-1 shadow-[0_14px_34px_-10px_rgba(2,6,23,0.45)]"
         >
           <div className="grid grid-cols-5 gap-0.5">
             {navLinks.map((item) => {
               const Icon = item.icon;
               const isActive = !activePolicySlug && section === item.id;
+              const isMarketplaceShort =
+                item.id === 'marketplace' && lang === 'en' && item.label === 'Marketplace';
               const mobileLabel =
-                item.id === 'gallery' && lang === 'en' && item.label === 'Gallery & Reviews'
-                  ? 'Gallery'
+                item.id === 'gallery' &&
+                lang === 'en' &&
+                (item.label === 'Gallery & Reviews' || item.label === 'Community Reviews')
+                  ? 'Reviews'
                   : item.label;
               return (
                 <button
@@ -2155,7 +2185,7 @@ function AppShell() {
                   aria-label={item.label}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => navigateToSection(item.id)}
-                  className={`relative min-h-[48px] px-0.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition-colors duration-200 cursor-pointer ${
+                  className={`relative min-h-[44px] px-0.5 py-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors duration-200 cursor-pointer ${
                     isActive
                       ? 'text-teal-700 dark:text-white'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -2164,13 +2194,20 @@ function AppShell() {
                   {isActive && (
                     <motion.span
                       layoutId="vsg-mobile-bottom-nav-pill"
-                      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
                       className="absolute inset-0 rounded-xl bg-teal-500/14 dark:bg-white/14 border border-teal-500/28 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] -z-10"
                     />
                   )}
                   <Icon className="w-4 h-4 shrink-0" />
                   <span className="text-[9.5px] sm:text-[10px] tracking-[-0.015em] leading-tight font-medium truncate w-full text-center">
-                    {mobileLabel}
+                    {isMarketplaceShort ? (
+                      <>
+                        <span className="min-[360px]:hidden">Market</span>
+                        <span className="hidden min-[360px]:inline">{mobileLabel}</span>
+                      </>
+                    ) : (
+                      mobileLabel
+                    )}
                   </span>
                 </button>
               );

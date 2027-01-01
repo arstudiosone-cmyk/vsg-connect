@@ -76,9 +76,9 @@ const SECTION_SEO_COPY: Record<
     priority: '0.9',
   },
   gallery: {
-    title: 'Gallery & Community Reviews — VSG Connect',
+    title: 'Community Reviews — VSG Connect',
     description:
-      'Explore photography, scenery, culture, food, and verified community reviews of places and local businesses in Shaviyani Goidhoo, Maldives.',
+      'Verified community reviews and submissions for Shaviyani Goidhoo places and local businesses.',
     changefreq: 'weekly',
     priority: '0.8',
   },
@@ -410,8 +410,8 @@ function renderSharedHeader(activePath: string): string {
   const links: Array<{ href: string; label: string }> = [
     { href: '/', label: 'Home' },
     { href: '/marketplace', label: 'Marketplace' },
-    { href: '/gallery', label: 'Gallery & Reviews' },
-    { href: '/about', label: 'About Us' },
+    { href: '/gallery', label: 'Reviews' },
+    { href: '/about', label: 'About' },
   ];
   const navHtml = links
     .map((item) => {
@@ -449,8 +449,8 @@ function renderSharedFooter(): string {
           <ul class="space-y-1.5 text-xs">
             <li><a href="/" class="hover:text-teal-300">Home</a></li>
             <li><a href="/marketplace" class="hover:text-teal-300">Marketplace</a></li>
-            <li><a href="/gallery" class="hover:text-teal-300">Gallery &amp; Reviews</a></li>
-            <li><a href="/about" class="hover:text-teal-300">About Us</a></li>
+            <li><a href="/gallery" class="hover:text-teal-300">Reviews</a></li>
+            <li><a href="/about" class="hover:text-teal-300">About</a></li>
           </ul>
         </div>
         <div class="space-y-2">
@@ -588,21 +588,8 @@ function renderRouteBodyHtml(route: PublicRouteDefinition): string {
 
   if (route.id === 'gallery') {
     return `<section class="space-y-4">
-        <h1 class="text-4xl font-bold tracking-tight text-slate-50">Gallery &amp; Community Reviews</h1>
-        <p class="text-base text-slate-300 max-w-3xl leading-relaxed">Explore moderated photography of Shaviyani Goidhoo’s coastlines, harbour, agricultural farms, mangroves, and village life alongside verified community reviews of island landmarks and businesses.</p>
-      </section>
-      <section class="space-y-4">
-        <h2 class="text-2xl font-semibold text-slate-100">Featured Places on Shaviyani Goidhoo</h2>
-        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${VERIFIED_GOIDHOO_PLACES.slice(0, 6)
-            .map(
-              (place) => `<li class="rounded-2xl border border-white/10 p-4 space-y-1.5">
-            <h3 class="text-base font-semibold text-slate-100">${escapeHtml(place.nameEn)}</h3>
-            <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(place.summaryEn)}</p>
-          </li>`,
-            )
-            .join('\n          ')}
-        </ul>
+        <h1 class="text-4xl font-bold tracking-tight text-slate-50">Community Reviews</h1>
+        <p class="text-base text-slate-300 max-w-3xl leading-relaxed">Verified feedback and submissions for Shaviyani Goidhoo places and local businesses.</p>
       </section>`;
   }
 

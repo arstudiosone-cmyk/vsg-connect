@@ -139,6 +139,7 @@ import { LegalPoliciesAdminPanel } from './LegalPoliciesAdminPanel';
 import { NotificationsAdminPanel } from './NotificationsAdminPanel';
 import { PageOrderBuilderPanel } from './PageOrderBuilderPanel';
 import { PartnersAdminPanel, type PartnersDraftPayload } from './PartnersAdminPanel';
+import { PasskeySecurityCard } from './PasskeySecurityCard';
 import { StaffManagementPanel } from './StaffManagementPanel';
 import { TeamApplicationsAdminPanel } from './TeamApplicationsAdminPanel';
 import {
@@ -187,6 +188,7 @@ interface SuperadminPortalViewProps {
   onPreviewBusinessPortal?: () => void;
   onSwitchToPublicSite?: () => void;
   onSignIn?: () => Promise<boolean | void>;
+  onPasskeySignIn?: (email?: string) => Promise<boolean | void>;
   onEmailSignIn?: (email: string, password: string) => Promise<boolean | void>;
   onEmailSignUp?: (email: string, password: string) => Promise<boolean | void>;
   onPasswordReset?: (email: string) => Promise<boolean | void>;
@@ -221,6 +223,7 @@ export function SuperadminPortalView({
   onPreviewBusinessPortal,
   onSwitchToPublicSite,
   onSignIn,
+  onPasskeySignIn,
   onEmailSignIn,
   onEmailSignUp,
   onPasswordReset,
@@ -779,6 +782,7 @@ export function SuperadminPortalView({
                     : 'Sign in with your verified administrator account to access VSG Connect platform management.'
                 }
                 onGoogleSignIn={onSignIn}
+                onPasskeySignIn={onPasskeySignIn}
                 onEmailSignIn={onEmailSignIn}
                 onEmailSignUp={onEmailSignUp}
                 onPasswordReset={onPasswordReset}
@@ -1465,6 +1469,14 @@ export function SuperadminPortalView({
                         ))}
                       </div>
                     </GlassCard>
+                  )}
+
+                  {(isSuperadmin || Boolean(staffMembership)) && (
+                    <PasskeySecurityCard
+                      getIdToken={getIdToken}
+                      onNotify={notify}
+                      onError={notifyError}
+                    />
                   )}
                 </div>
               )}
@@ -3003,7 +3015,7 @@ export function SuperadminPortalView({
                         [
                           ['homeLabelEn', 'homeLabelDv', 'Home'],
                           ['marketplaceLabelEn', 'marketplaceLabelDv', 'Marketplace'],
-                          ['galleryLabelEn', 'galleryLabelDv', 'Gallery & Reviews'],
+                          ['galleryLabelEn', 'galleryLabelDv', 'Reviews'],
                           ['aboutLabelEn', 'aboutLabelDv', 'About Us'],
                           ['profileLabelEn', 'profileLabelDv', 'Profile'],
                         ] as const

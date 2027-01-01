@@ -432,6 +432,8 @@ export interface AboutContentConfig {
 export interface TeamMemberSocialLinks {
   facebook?: string;
   instagram?: string;
+  twitter?: string;
+  tiktok?: string;
   linkedin?: string;
   website?: string;
 }

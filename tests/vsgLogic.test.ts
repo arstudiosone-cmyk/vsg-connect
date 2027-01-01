@@ -35,9 +35,13 @@ import {
   validateBusinessSubmission,
   validatePartnerSubmission,
 } from '../src/utils/vsgLogic';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   AUTHENTIC_IMAGES,
   DEFAULT_GOIDHOO_PHOTO_CREDIT,
+  DEFAULT_SITE_CONFIG,
+  VERIFIED_GOIDHOO_PLACES,
   resolveAuthenticGoidhooImage,
 } from '../src/data/goidhooAuthentic';
 import {
@@ -733,6 +737,29 @@ test('resolveAuthenticGoidhooImage maps legacy assets to real Sh. Goidhoo images
   const customPhoto = resolveAuthenticGoidhooImage('https://example.com/custom.jpg', 'Local Resident');
   assert.equal(customPhoto.url, 'https://example.com/custom.jpg');
   assert.equal(customPhoto.credit, 'Local Resident');
+});
+
+test('all authentic Sh. Goidhoo images exist on disk and are distinct across places and About sections', () => {
+  const imageValues = Object.values(AUTHENTIC_IMAGES);
+  assert.equal(new Set(imageValues).size, imageValues.length, 'AUTHENTIC_IMAGES must not contain duplicate paths');
+  assert.ok(imageValues.length >= 17, 'Expected at least 17 distinct authentic Sh. Goidhoo images');
+
+  for (const relUrl of imageValues) {
+    const absPath = path.join(process.cwd(), relUrl.replace(/^\//, ''));
+    assert.equal(fs.existsSync(absPath), true, `Missing image file: ${relUrl}`);
+    const resolved = resolveAuthenticGoidhooImage(relUrl);
+    assert.equal(resolved.credit, DEFAULT_GOIDHOO_PHOTO_CREDIT);
+  }
+
+  const placeUrls = VERIFIED_GOIDHOO_PLACES.map((p) => p.imageUrl);
+  assert.equal(new Set(placeUrls).size, placeUrls.length, 'All verified places must use distinct photos');
+
+  const aboutUrls = [
+    DEFAULT_SITE_CONFIG.about.aboutHeroImageUrl,
+    DEFAULT_SITE_CONFIG.about.storyImageUrl,
+    ...(DEFAULT_SITE_CONFIG.about.timelineMilestones ?? []).map((m) => m.imageUrl),
+  ];
+  assert.equal(new Set(aboutUrls).size, aboutUrls.length, 'About hero, story, and timeline milestones must use distinct photos');
 });
 
 test('formatFirebaseAuthErrorMessage maps Firebase auth error codes to actionable user guidance', () => {

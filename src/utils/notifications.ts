@@ -79,7 +79,7 @@ export interface NotificationDestinationOption {
 export const PRESET_NOTIFICATION_DESTINATIONS: readonly NotificationDestinationOption[] = [
   { label: 'Home', value: '/?section=home', section: 'home' },
   { label: 'Marketplace', value: '/?section=marketplace', section: 'marketplace' },
-  { label: 'Gallery & Reviews', value: '/?section=gallery', section: 'gallery' },
+  { label: 'Reviews', value: '/?section=gallery', section: 'gallery' },
   { label: 'About & Island Guide', value: '/?section=about', section: 'about' },
   { label: 'Profile & Settings', value: '/?section=profile', section: 'profile' },
   { label: 'Business Portal', value: '/business' },

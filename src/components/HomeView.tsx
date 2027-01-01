@@ -9,7 +9,7 @@ import {
   Newspaper,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import {
   DEFAULT_GOIDHOO_PHOTO_CREDIT,
   GOIDHOO_COORDS,
@@ -80,7 +80,6 @@ export function HomeView({
 }: HomeViewProps) {
   const copy = UI_COPY[lang];
   const homeCfg = siteConfig.home;
-  const heroLayout = siteConfig.appearance?.heroLayout || 'split';
   const prefersReduced = useReducedMotion();
   const { enabled: parallaxEnabled, scaleFactor } = useParallaxCapability();
 
@@ -94,22 +93,28 @@ export function HomeView({
     offset: ['start start', 'end start'],
   });
 
-  // Multi-layer hero parallax speeds:
+  const smoothHeroScroll = useSpring(heroScrollProgress, {
+    stiffness: 110,
+    damping: 28,
+    mass: 0.45,
+    restDelta: 0.001,
+  });
+
+  // Multi-layer hero parallax speeds (spring-smoothed for fluid motion):
   // Layer 1 (background aerial photo): subtle downward shift + scale breathe
-  // Layer 2 (accent horizon coastline strip): mid-speed counter float
-  // Layer 3 (foreground editorial hero): subtle lift
-  const bgY = useTransform(heroScrollProgress, [0, 1], [0, Math.round(58 * scaleFactor)]);
+  // Layer 2 (foreground editorial hero): gentle counter-lift + opacity settle
+  const bgY = useTransform(smoothHeroScroll, [0, 1], [0, Math.round(52 * scaleFactor)]);
   const bgScale = useTransform(
-    heroScrollProgress,
+    smoothHeroScroll,
     [0, 1],
     parallaxEnabled ? [1.06, 1.0] : [1, 1],
   );
   const foregroundY = useTransform(
-    heroScrollProgress,
+    smoothHeroScroll,
     [0, 1],
-    [0, Math.round(-8 * scaleFactor)],
+    [0, Math.round(-10 * scaleFactor)],
   );
-  const overlayOpacity = useTransform(heroScrollProgress, [0, 1], [1, 0.78]);
+  const overlayOpacity = useTransform(smoothHeroScroll, [0, 1], [1, 0.82]);
 
   useEffect(() => {
     if (!activeBulletin && !activeAttraction) return;
@@ -216,156 +221,150 @@ export function HomeView({
         );
 
       case 'home_hero':
-        // Cinematic Full-Width Multi-Layer Parallax Hero
+        // Cinematic Coastal Hero with 124/30/26 Typography Scale
         return (
-          <figure key={sec.id} ref={heroSectionRef} className="space-y-3">
-        <div
-          className={`relative rounded-[24px] sm:rounded-[32px] overflow-hidden border border-slate-900/15 dark:border-white/15 shadow-[0_32px_72px_-24px_rgba(2,8,23,0.62)] ${
-            heroLayout === 'editorial'
-              ? 'min-h-[500px] sm:min-h-[540px] lg:min-h-[580px]'
-              : 'min-h-[460px] sm:min-h-[500px] lg:min-h-[540px]'
-          } flex flex-col justify-between`}
-        >
-          {/* Depth Layer 1: Authentic Aerial Shaviyani Goidhoo Photography */}
-          <motion.div
-            style={parallaxEnabled ? { y: bgY, scale: bgScale } : undefined}
-            className="absolute inset-0 -z-20 will-change-transform"
-          >
-            <ResilientImage
-              src={resolvedHero.url}
-              alt="Aerial view of Shaviyani Goidhoo, Maldives"
-              loading="eager"
-              decoding="sync"
-              className="w-full h-full object-cover object-center"
-              fallbackLabel="Shaviyani Goidhoo, Maldives"
-            />
-          </motion.div>
-
-          {/* Depth Layer 2: Natural Ocean-Horizon Contrast Scrim */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-gradient-to-b from-[#04101c]/70 via-[#04101c]/44 to-[#04101c]/90 sm:from-[#04101c]/52 sm:via-[#04101c]/18 sm:to-[#04101c]/88"
-          />
-
-          {/* Top Coordinates Bar inside Hero */}
-          <div className="relative z-20 px-5 sm:px-8 lg:px-10 pt-5 pb-2 sm:pt-7 sm:pb-0 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-200/90">
-            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-y-0.5 gap-x-2 leading-snug">
-              <span className="inline-flex items-center gap-2 font-medium">
-                <MapPin className="w-3.5 h-3.5 text-teal-300 shrink-0" />
-                <span>{lang === 'dv' ? GOIDHOO_COORDS.atollDv : GOIDHOO_COORDS.atollEn}</span>
-              </span>
-              <span aria-hidden="true" className="hidden sm:inline opacity-50">
-                ·
-              </span>
-              <span dir="ltr" className="font-mono tabular-nums ltr-isolate text-teal-200/95 ps-[22px] sm:ps-0">
-                {GOIDHOO_COORDS.dms}
-              </span>
-            </div>
-
-            <span className="text-[11px] font-medium text-slate-200/85 hidden sm:inline">
-              {lang === 'dv'
-                ? 'ރަސްމީ ރަށު ޕޯޓަލް'
-                : 'Official Community & Discovery Portal'}
-            </span>
-          </div>
-
-          {/* Foreground Layer 3: Editorial Content */}
-          <motion.div
-            style={parallaxEnabled ? { y: foregroundY, opacity: overlayOpacity } : undefined}
-            className="relative z-10 px-4 sm:px-8 lg:px-10 py-4 sm:py-8 lg:py-10 mt-auto will-change-transform"
-          >
-            {/* Headline, Editorial Subtitle & Primary CTAs inside layered Liquid Glass Panel */}
+          <figure key={sec.id} ref={heroSectionRef} className="space-y-2 sm:space-y-4">
             <div
-              className={`glass-panel-hero liquid-specular rounded-2xl p-4 sm:p-7 lg:p-8 ${
-                heroLayout === 'editorial'
-                  ? 'max-w-3xl mx-auto text-center space-y-3.5 sm:space-y-5 flex flex-col items-center'
-                  : 'max-w-2xl space-y-3.5 sm:space-y-5 flex flex-col items-start text-start'
-              }`}
+              className="relative rounded-[20px] sm:rounded-[32px] overflow-hidden border border-slate-900/15 dark:border-white/15 shadow-[0_32px_72px_-24px_rgba(2,8,23,0.62)] min-h-[280px] sm:min-h-[560px] lg:min-h-[590px] flex flex-col justify-between"
             >
-              <div className="mb-1">
-                <BrandLogo size="hero" surface="dark" />
-              </div>
-              <h1 className="text-[clamp(2.1rem,4.5vw,3.85rem)] font-extrabold tracking-[-0.025em] text-white leading-[1.06] drop-shadow-sm text-balance">
-                <PublicMaskedLine delay={0.08}>
-                  {pickLocalizedText(lang, homeCfg.heroTitleEn, homeCfg.heroTitleDv)}
-                </PublicMaskedLine>
-              </h1>
-
-              <p
-                className={`text-sm sm:text-base lg:text-[17px] text-slate-100/90 leading-relaxed max-w-[60ch] text-pretty ${
-                  heroLayout === 'editorial' ? 'mx-auto' : ''
-                }`}
+              {/* Depth Layer 1: Authentic Aerial Shaviyani Goidhoo Photography */}
+              <motion.div
+                style={parallaxEnabled ? { y: bgY, scale: bgScale } : undefined}
+                className="absolute inset-0 -z-20 will-change-transform"
               >
-                {pickLocalizedText(lang, homeCfg.heroSubtitleEn, homeCfg.heroSubtitleDv)}
-              </p>
+                <ResilientImage
+                  src={resolvedHero.url}
+                  alt="Aerial view of Shaviyani Goidhoo, Maldives"
+                  loading="eager"
+                  decoding="sync"
+                  className="w-full h-full object-cover object-center opacity-55"
+                  fallbackLabel="Shaviyani Goidhoo, Maldives"
+                />
+              </motion.div>
 
+              {/* Depth Layer 2: Ocean-Navy Coastal Atmospheric Scrim */}
               <div
-                className={`flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1 w-full sm:w-auto ${
-                  heroLayout === 'editorial' ? 'sm:justify-center' : ''
-                }`}
-              >
-                <Button
-                  size="lg"
-                  className="w-full sm:w-auto justify-center"
-                  onClick={() => onNavigate('marketplace')}
-                >
-                  {pickLocalizedText(
-                    lang,
-                    homeCfg.heroPrimaryCtaEn || copy.exploreMarketplace,
-                    homeCfg.heroPrimaryCtaDv || copy.exploreMarketplace,
-                  )}
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('about')}
-                  className="w-full sm:w-auto min-h-[46px] px-5 py-3 rounded-2xl inline-flex items-center justify-center text-sm font-medium text-white bg-slate-950/55 hover:bg-slate-950/75 border border-white/28 transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] cursor-pointer text-center"
-                >
-                  {pickLocalizedText(
-                    lang,
-                    homeCfg.heroSecondaryCtaEn || copy.aboutIslandCta,
-                    homeCfg.heroSecondaryCtaDv || copy.aboutIslandCta,
-                  )}
-                </button>
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 bg-gradient-to-br from-[#04101c]/82 via-[#04101c]/54 to-[#050d16]/88"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-48 -z-10 bg-gradient-to-t from-[#050d16]/90 via-[#050d16]/35 to-transparent"
+              />
+
+              {/* Top Bar: Coordinates Label */}
+              <div className="relative z-20 px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 flex items-center justify-between gap-2 sm:gap-4 text-slate-100/90">
+                <div className="flex flex-wrap items-center gap-x-2.5 sm:gap-x-4 gap-y-1 leading-tight min-w-0">
+                  <span className="inline-flex items-center gap-1.5 sm:gap-2 font-semibold text-xs sm:text-base min-w-0">
+                    <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-300 shrink-0" />
+                    <span className="sm:hidden truncate">
+                      {lang === 'dv' ? 'ށ. ގޮއިދޫ' : 'Shaviyani Atoll'}
+                    </span>
+                    <span className="hidden sm:inline">
+                      {lang === 'dv' ? GOIDHOO_COORDS.atollDv : GOIDHOO_COORDS.atollEn}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="hidden sm:inline opacity-45">
+                    ·
+                  </span>
+                  <span dir="ltr" className="hidden sm:inline tabular-nums ltr-isolate text-sm sm:text-base text-teal-200/95">
+                    {GOIDHOO_COORDS.dms}
+                  </span>
+                </div>
+
+                <div className="hidden sm:block shrink-0">
+                  <BrandLogo size="nav" surface="dark" />
+                </div>
               </div>
-            </div>
 
-            {/* Bottom Notice + Restrained Scroll Indicator */}
-            <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-white/15 flex items-end sm:items-center justify-between gap-4">
-              <p className="text-[11px] sm:text-xs text-slate-200/85 leading-relaxed max-w-4xl">
-                {pickLocalizedText(lang, homeCfg.featuredNoticeEn, homeCfg.featuredNoticeDv)}
-              </p>
-
-              <button
-                type="button"
-                onClick={scrollToBelowHero}
-                aria-label={lang === 'dv' ? 'ތިރިއަށް ސްކްރޯލް ކުރޭ' : 'Scroll to island updates'}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-teal-300 transition-colors cursor-pointer shrink-0"
+              {/* Foreground Layer 3: Exact 124px Headline + 30px Body / 26px Label */}
+              <motion.div
+                style={parallaxEnabled ? { y: foregroundY, opacity: overlayOpacity } : undefined}
+                className="relative z-10 px-4 sm:px-8 lg:px-12 py-5 sm:py-8 mt-auto will-change-transform space-y-3.5 sm:space-y-6"
               >
-                <span className="hidden sm:inline">
-                  {lang === 'dv' ? 'ތިރިއަށް' : 'Scroll'}
-                </span>
-                <span className="w-7 h-7 rounded-full bg-slate-950/50 border border-white/25 flex items-center justify-center transition-transform duration-150 group-hover:translate-y-0.5">
-                  <ChevronDown className="w-3.5 h-3.5" />
-                </span>
-              </button>
-            </div>
-          </motion.div>
-        </div>
+                <h1
+                  data-testid="hero-headline"
+                  className="type-headline text-white drop-shadow-[0_6px_28px_rgba(10,12,32,0.55)] max-w-[1160px]"
+                >
+                  <PublicMaskedLine delay={0.08}>
+                    {pickLocalizedText(lang, homeCfg.heroTitleEn, homeCfg.heroTitleDv)}
+                  </PublicMaskedLine>
+                </h1>
 
-        {/* Photo Credit Caption Directly Below Hero */}
-        <figcaption className="px-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-          <span>
-            {lang === 'dv'
-              ? 'ށ. ގޮއިދޫ، ދިވެހިރާއްޖެ — ޙަޤީޤީ މަތީން ނަގާފައިވާ ފޮޓޯ'
-              : 'Shaviyani Goidhoo, Maldives — Authentic aerial photograph'}
-          </span>
-          <span dir="ltr" className="ltr-isolate">
-            {lang === 'dv' ? 'ފޮޓޯ ކްރެޑިޓް: ' : 'Photo credit: '}
-            {heroCredit}
-          </span>
-        </figcaption>
-      </figure>
+                <div className="max-w-3xl space-y-2 sm:space-y-4">
+                  <p
+                    data-testid="hero-label"
+                    className="type-label text-teal-300"
+                  >
+                    {lang === 'dv' ? 'ށ. ގޮއިދޫ — ދިވެހިރާއްޖެ' : 'Shaviyani Atoll, Maldives'}
+                  </p>
+
+                  <p
+                    data-testid="hero-body"
+                    className="type-body text-slate-100/92 max-w-[42ch] text-pretty"
+                  >
+                    {pickLocalizedText(lang, homeCfg.heroSubtitleEn, homeCfg.heroSubtitleDv)}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 pt-1 sm:pt-2">
+                    <Button
+                      size="lg"
+                      className="flex-1 sm:flex-none justify-center"
+                      onClick={() => onNavigate('marketplace')}
+                    >
+                      {pickLocalizedText(
+                        lang,
+                        homeCfg.heroPrimaryCtaEn || copy.exploreMarketplace,
+                        homeCfg.heroPrimaryCtaDv || copy.exploreMarketplace,
+                      )}
+                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="lg"
+                      className="flex-1 sm:flex-none justify-center bg-slate-950/55 hover:bg-slate-950/75 text-white border-white/28"
+                      onClick={() => onNavigate('about')}
+                    >
+                      {pickLocalizedText(
+                        lang,
+                        homeCfg.heroSecondaryCtaEn || copy.aboutIslandCta,
+                        homeCfg.heroSecondaryCtaDv || copy.aboutIslandCta,
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Bottom Notice + Scroll Trigger */}
+                <div className="pt-3 sm:pt-6 border-t border-white/15 flex items-center justify-between gap-3 sm:gap-6">
+                  <p className="text-[11px] sm:text-sm text-slate-200/85 leading-snug sm:leading-relaxed max-w-4xl line-clamp-2 sm:line-clamp-none">
+                    {pickLocalizedText(lang, homeCfg.featuredNoticeEn, homeCfg.featuredNoticeDv)}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={scrollToBelowHero}
+                    aria-label={lang === 'dv' ? 'ތިރިއަށް ސްކްރޯލް ކުރޭ' : 'Scroll to island updates'}
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-white/90 hover:text-teal-300 transition-colors cursor-pointer shrink-0"
+                  >
+                    <span className="hidden sm:inline">
+                      {lang === 'dv' ? 'ތިރިއަށް' : 'Scroll'}
+                    </span>
+                    <span className="w-8 h-8 rounded-full bg-slate-950/50 border border-white/25 flex items-center justify-center">
+                      <ChevronDown className="w-4 h-4" />
+                    </span>
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Photo Credit Caption */}
+            <figcaption className="px-2 flex justify-end text-xs text-slate-500 dark:text-slate-400">
+              <span dir="ltr" className="ltr-isolate">
+                {lang === 'dv' ? 'ފޮޓޯ: ' : 'Photo: '}
+                {heroCredit}
+              </span>
+            </figcaption>
+          </figure>
         );
 
       case 'home_partners':
@@ -439,7 +438,7 @@ export function HomeView({
           aria-label="Island newsroom and upcoming events"
           className={`grid grid-cols-1 ${
             showNewsroom && showUpcomingEvents ? 'lg:grid-cols-12' : ''
-          } gap-8 items-stretch`}
+          } gap-6 lg:gap-8 items-stretch`}
         >
           {blockOrder.map((blk) => {
             if (blk === 'newsroom' && showNewsroom) {
@@ -448,24 +447,24 @@ export function HomeView({
               key="newsroom"
               className={
                 showUpcomingEvents
-                  ? 'lg:col-span-7 flex flex-col gap-5 h-full'
-                  : 'flex flex-col gap-5 h-full'
+                  ? 'lg:col-span-7 flex flex-col gap-3.5 sm:gap-5 h-full'
+                  : 'flex flex-col gap-3.5 sm:gap-5 h-full'
               }
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:min-h-[68px]">
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
-                      <Newspaper className="w-4 h-4" />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 sm:min-h-[68px]">
+                <div className="space-y-0.5 sm:space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+                      <Newspaper className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight dark:tracking-[-0.018em] text-slate-900 dark:text-slate-50">
+                    <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
                       {copy.newsroomTitle}
                     </h2>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                     {lang === 'dv'
-                      ? 'ށ. ގޮއިދޫގެ ރަސްމީ ޚަބަރުތަކާއި މުހިންމު އިޢުލާނުތައް.'
-                      : 'Official island bulletins, civic notices, and community updates.'}
+                      ? 'ރަށުގެ ޚަބަރުތަކާއި އިޢުލާނުތައް.'
+                      : 'Island bulletins and notices.'}
                   </p>
                 </div>
 
@@ -490,7 +489,7 @@ export function HomeView({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setNewsFilter(tab.id)}
-                        className={`relative px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`relative px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           active
                             ? 'text-teal-700 dark:text-white'
                             : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -511,7 +510,7 @@ export function HomeView({
               </div>
 
               {filteredNews.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {filteredNews.map((item, idx) => {
                     const resolvedItemImage = item.imageUrl
                       ? resolveAuthenticGoidhooImage(item.imageUrl, item.imageCredit)
@@ -525,15 +524,15 @@ export function HomeView({
                           <GlassCard
                             variant="dashboard"
                             interactive
-                            className={`p-5 space-y-3.5 ${
+                            className={`p-3.5 sm:p-5 space-y-2.5 sm:space-y-3.5 ${
                               isBreaking ? 'border-amber-500/40' : ''
                             }`}
                           >
                             {resolvedItemImage && (
-                              <figure className="space-y-1.5">
+                              <figure className="space-y-1 sm:space-y-1.5">
                                 <PublicMediaAperture
                                   depth={12}
-                                  className="h-56 sm:h-64 rounded-xl border border-slate-900/10 dark:border-white/10 group"
+                                  className="h-40 sm:h-64 rounded-xl border border-slate-900/10 dark:border-white/10 group"
                                 >
                                   <ResilientImage
                                     src={resolvedItemImage.url}
@@ -611,12 +610,12 @@ export function HomeView({
                       <GlassCard
                         variant="dashboard"
                         interactive
-                        className={`p-4 flex flex-col sm:flex-row gap-4 items-stretch ${
+                        className={`p-3 sm:p-4 flex flex-row gap-3 sm:gap-4 items-stretch ${
                           isBreaking ? 'border-amber-500/40' : ''
                         }`}
                       >
                         {resolvedItemImage && (
-                          <div className="sm:w-36 h-36 sm:h-auto rounded-xl overflow-hidden shrink-0 border border-slate-900/10 dark:border-white/10 group">
+                          <div className="w-24 sm:w-36 h-auto min-h-[84px] sm:min-h-0 rounded-xl overflow-hidden shrink-0 border border-slate-900/10 dark:border-white/10 group">
                             <ResilientImage
                               src={resolvedItemImage.url}
                               alt={pickLocalizedText(lang, item.titleEn, item.titleDv)}
@@ -624,7 +623,7 @@ export function HomeView({
                             />
                           </div>
                         )}
-                        <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                        <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5 sm:gap-2">
                           <div className="space-y-1.5">
                             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                               <span className="font-medium capitalize text-teal-700 dark:text-teal-300">
@@ -678,7 +677,7 @@ export function HomeView({
                   })}
                 </div>
               ) : (
-                <GlassCard variant="solid" className="p-6 flex-1 flex items-center">
+                <GlassCard variant="solid" className="p-4 sm:p-6 flex-1 flex items-center">
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                     {copy.noNewsYet}
                   </p>
@@ -695,46 +694,46 @@ export function HomeView({
               delay={0.08}
               className={
                 showNewsroom
-                  ? 'lg:col-span-5 flex flex-col gap-5 h-full'
-                  : 'flex flex-col gap-5 h-full'
+                  ? 'lg:col-span-5 flex flex-col gap-3.5 sm:gap-5 h-full'
+                  : 'flex flex-col gap-3.5 sm:gap-5 h-full'
               }
             >
-              <div className="flex flex-col gap-5 flex-1 h-full">
-                <div className="space-y-1 sm:min-h-[68px] flex flex-col justify-center">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
-                      <Calendar className="w-4 h-4" />
+              <div className="flex flex-col gap-3.5 sm:gap-5 flex-1 h-full">
+                <div className="space-y-1 sm:space-y-2 sm:min-h-[68px] flex flex-col justify-center">
+                  <div className="flex items-center gap-2">
+                    <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+                      <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </span>
-                    <h2 className="text-2xl sm:text-3xl font-bold tracking-tight dark:tracking-[-0.018em] text-slate-900 dark:text-slate-50">
+                    <h2 className="text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50">
                       {copy.upcomingEventsTitle}
                     </h2>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                     {lang === 'dv'
-                      ? 'ރަށުގައި ބޭއްވޭ އިޖުތިމާޢީ ހަރަކާތްތަކާއި ބައްދަލުވުންތައް.'
-                      : 'Scheduled island gatherings, workshops, and community programmes.'}
+                      ? 'ކުރިއަށް ހުރި ހަރަކާތްތައް.'
+                      : 'Upcoming community programmes.'}
                   </p>
                 </div>
 
                 {upcomingEvents.length > 0 ? (
-                  <div className="space-y-3.5">
+                  <div className="space-y-3 sm:space-y-4">
                     {upcomingEvents.map((ev, evIdx) => (
                       <PublicReveal key={ev.id} index={evIdx} yOffset={12}>
-                      <GlassCard variant="solid" interactive className="p-5 space-y-2.5">
+                      <GlassCard variant="solid" interactive className="p-4 sm:p-6 space-y-1.5 sm:space-y-2">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                          <span dir="ltr" className="font-mono font-medium tabular-nums ltr-isolate text-teal-700 dark:text-teal-300">
+                          <span dir="ltr" className="font-semibold tabular-nums ltr-isolate text-teal-600 dark:text-teal-400">
                             {ev.eventDate}
                           </span>
                           {ev.startTime && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span dir="ltr" className="font-mono tabular-nums ltr-isolate">
+                              <span dir="ltr" className="tabular-nums ltr-isolate">
                                 {ev.startTime}
                               </span>
                             </>
                           )}
                           <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-2">
                             <MapPin className="w-3.5 h-3.5 text-teal-500 shrink-0" />
                             <span>{pickLocalizedText(lang, ev.locationEn, ev.locationDv)}</span>
                           </span>
@@ -752,7 +751,7 @@ export function HomeView({
                     ))}
                   </div>
                 ) : (
-                  <GlassCard variant="solid" className="p-6 flex-1 flex items-center">
+                  <GlassCard variant="solid" className="p-4 sm:p-6 flex-1 flex items-center">
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       {copy.noEventsYet}
                     </p>
@@ -797,7 +796,7 @@ export function HomeView({
   };
 
   return (
-    <div className="space-y-14 sm:space-y-16 pb-14">
+    <div className="space-y-7 sm:space-y-12 pb-6 sm:pb-12">
       {orderedSections.map((sec) => renderHomeSection(sec))}
 
       {/* Full Bulletin Liquid Glass Modal */}
@@ -815,14 +814,14 @@ export function HomeView({
               onClick={(e) => {
                 if (e.target === e.currentTarget) setActiveBulletin(null);
               }}
-              className="fixed inset-0 z-[80] bg-slate-950/75 flex items-center justify-center p-4"
+              className="fixed inset-0 z-[80] bg-slate-950/75 flex items-center justify-center p-2.5 sm:p-4"
             >
             <motion.div
               initial={{ opacity: 0, scale: 0.97, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-panel-strong liquid-specular w-full max-w-2xl max-h-[90svh] overflow-y-auto no-scrollbar rounded-3xl p-6 sm:p-7 space-y-5"
+              className="glass-panel-strong liquid-specular w-full max-w-2xl max-h-[90svh] overflow-y-auto no-scrollbar rounded-2xl sm:rounded-3xl p-4 sm:p-7 space-y-3.5 sm:space-y-5"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1.5">
@@ -909,16 +908,16 @@ export function HomeView({
               onClick={(e) => {
                 if (e.target === e.currentTarget) setActiveAttraction(null);
               }}
-              className="fixed inset-0 z-[80] bg-slate-950/75 flex items-center justify-center p-4"
+              className="fixed inset-0 z-[80] bg-slate-950/75 flex items-center justify-center p-2.5 sm:p-4"
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.97, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97, y: 8 }}
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="glass-panel-strong liquid-specular w-full max-w-xl max-h-[90svh] overflow-y-auto no-scrollbar rounded-3xl overflow-hidden"
+                className="glass-panel-strong liquid-specular w-full max-w-xl max-h-[90svh] overflow-y-auto no-scrollbar rounded-2xl sm:rounded-3xl overflow-hidden"
               >
-                <div className="relative h-56">
+                <div className="relative h-40 sm:h-56">
                   <ResilientImage
                     src={resolvedAttractionImage?.url ?? ''}
                     alt={activeAttraction.nameEn}
@@ -933,13 +932,13 @@ export function HomeView({
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="px-6 py-2.5 border-b border-slate-900/10 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="px-4 sm:px-6 py-2 sm:py-2.5 border-b border-slate-900/10 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400">
                   <span dir="ltr" className="ltr-isolate">
                     {lang === 'dv' ? 'ފޮޓޯ ކްރެޑިޓް: ' : 'Photo credit: '}
                     {resolvedAttractionImage?.credit || DEFAULT_GOIDHOO_PHOTO_CREDIT}
                   </span>
                 </div>
-                <div className="p-6 space-y-3">
+                <div className="p-4 sm:p-6 space-y-2.5 sm:space-y-3">
                   <p className="text-xs text-teal-600 dark:text-teal-400 font-mono tabular-nums">
                     {activeAttraction.category} ·{' '}
                     <span dir="ltr" className="ltr-isolate">

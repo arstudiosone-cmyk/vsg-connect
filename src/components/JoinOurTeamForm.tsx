@@ -183,11 +183,11 @@ export function JoinOurTeamForm({ lang, applicationsOpen = true }: JoinOurTeamFo
   }
 
   return (
-    <GlassCard variant="solid" className="p-6 sm:p-8">
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-900/10 dark:border-white/10">
+    <GlassCard variant="solid" className="p-4 sm:p-8">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 sm:pb-4 border-b border-slate-900/10 dark:border-white/10">
           <div>
-            <h3 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-base sm:text-xl font-semibold text-slate-900 dark:text-slate-100">
               {lang === 'dv' ? 'ޓީމާ ގުޅުމަށް އެދޭ ފޯމު' : 'Community Contributor Application Form'}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
@@ -202,7 +202,7 @@ export function JoinOurTeamForm({ lang, applicationsOpen = true }: JoinOurTeamFo
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
           <div className="space-y-1.5">
             <label
               htmlFor={`${formId}-fullName`}
@@ -294,13 +294,13 @@ export function JoinOurTeamForm({ lang, applicationsOpen = true }: JoinOurTeamFo
               Select all that apply ({areasOfInterest.length} selected)
             </span>
           </legend>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
             {JOIN_AREAS_OF_INTEREST.map((area) => {
               const checked = areasOfInterest.includes(area);
               return (
                 <label
                   key={area}
-                  className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm flex items-center gap-2.5 cursor-pointer transition-colors ${
+                  className={`min-h-[40px] sm:min-h-[42px] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border text-[11.5px] sm:text-sm leading-tight flex items-center gap-2 sm:gap-2.5 cursor-pointer transition-colors ${
                     checked
                       ? 'border-teal-500 bg-teal-500/12 text-slate-900 dark:text-white font-medium'
                       : 'border-slate-900/12 dark:border-white/12 text-slate-700 dark:text-slate-300 hover:border-teal-500/40'
@@ -319,7 +319,7 @@ export function JoinOurTeamForm({ lang, applicationsOpen = true }: JoinOurTeamFo
           </div>
         </fieldset>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
           <div className="space-y-1.5">
             <label
               htmlFor={`${formId}-reason`}
@@ -330,7 +330,8 @@ export function JoinOurTeamForm({ lang, applicationsOpen = true }: JoinOurTeamFo
             </label>
             <FieldTextarea
               id={`${formId}-reason`}
-              rows={4}
+              rows={3}
+              className="min-h-[84px] sm:min-h-[112px]"
               value={reasonToJoin}
               onChange={(e) => setReasonToJoin(e.target.value)}
               placeholder="Share what motivates you to contribute to Shaviyani Goidhoo..."
@@ -348,7 +349,8 @@ export function JoinOurTeamForm({ lang, applicationsOpen = true }: JoinOurTeamFo
             </label>
             <FieldTextarea
               id={`${formId}-skills`}
-              rows={4}
+              rows={3}
+              className="min-h-[84px] sm:min-h-[112px]"
               value={skillsExperience}
               onChange={(e) => setSkillsExperience(e.target.value)}
               placeholder="Describe relevant writing, photography, video, design, outreach, or digital skills..."

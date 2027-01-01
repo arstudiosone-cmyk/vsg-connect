@@ -98,7 +98,7 @@ export function LegalPolicyView({
           {onSelectPolicy && (
             <nav
               aria-label="Legal policy pages"
-              className="inline-flex flex-wrap items-center gap-1 glass-control rounded-xl p-1"
+              className="flex flex-nowrap overflow-x-auto no-scrollbar max-w-full sm:inline-flex sm:flex-wrap items-center gap-1 glass-control rounded-xl p-1"
             >
               {POLICY_SLUGS.map((itemSlug) => {
                 const Icon = POLICY_META[itemSlug].icon;
@@ -112,7 +112,7 @@ export function LegalPolicyView({
                       setSelectedSnapshot(null);
                       onSelectPolicy(itemSlug);
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       active
                         ? 'bg-teal-600 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -129,14 +129,14 @@ export function LegalPolicyView({
       )}
 
       {/* Header Card */}
-      <GlassCard variant="elevated" className="p-6 sm:p-8 rounded-3xl space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2.5 max-w-3xl">
+      <GlassCard variant="elevated" className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+          <div className="space-y-1.5 sm:space-y-2.5 max-w-3xl">
             <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-600 dark:text-teal-400">
               <ActiveIcon className="w-3.5 h-3.5" />
               <span>VSG Connect · Legal & Governance</span>
             </p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               {isPreview ? activeDoc.title : <PublicMaskedLine>{activeDoc.title}</PublicMaskedLine>}
             </h1>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -230,11 +230,11 @@ export function LegalPolicyView({
           aria-label="Document sections"
           className="lg:col-span-4 lg:sticky lg:top-24"
         >
-          <GlassCard variant="dashboard" className="p-5 rounded-2xl space-y-3">
+          <GlassCard variant="dashboard" className="p-4 sm:p-5 rounded-2xl space-y-2 sm:space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
               On This Page
             </h2>
-            <ul className="space-y-1.5 max-h-[60vh] overflow-y-auto no-scrollbar text-xs sm:text-[13px]">
+            <ul className="space-y-1 sm:space-y-1.5 lg:max-h-[60vh] lg:overflow-y-auto no-scrollbar text-xs sm:text-[13px]">
               {activeDoc.sections.map((section) => (
                 <li key={section.id}>
                   <a
@@ -249,10 +249,10 @@ export function LegalPolicyView({
           </GlassCard>
         </aside>
 
-        <article className="lg:col-span-8 space-y-5">
+        <article className="lg:col-span-8 space-y-4 sm:space-y-5">
           {(() => {
             const policyCard = (
-              <GlassCard variant="dashboard" className="p-6 sm:p-8 rounded-3xl space-y-8">
+              <GlassCard variant="dashboard" className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl space-y-5 sm:space-y-8">
                 {activeDoc.sections.map((section) => (
                   <section
                     key={section.id}

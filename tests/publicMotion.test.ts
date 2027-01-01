@@ -16,8 +16,8 @@ test('isPublicMotionAllowedPortal permits only public portal and blocks all prot
   assert.equal(isPublicMotionAllowedPortal('staff'), false);
 });
 
-test('cross-fade duration matches reference 100ms opacity transition', () => {
-  assert.equal(PUBLIC_CROSSFADE_DURATION_S, 0.1);
+test('cross-fade duration uses smooth 220ms opacity transition', () => {
+  assert.equal(PUBLIC_CROSSFADE_DURATION_S, 0.22);
 });
 
 test('resolveDriftProfile alternates across 3 distinct reference scrub tracks on desktop', () => {
@@ -56,8 +56,8 @@ test('resolveDriftProfile disables drift on mobile (< 768px) and with reduced mo
 test('computePublicStaggerDelay clamps large indices and handles invalid inputs safely', () => {
   assert.equal(computePublicStaggerDelay(0), 0);
   assert.equal(computePublicStaggerDelay(-3), 0);
-  assert.equal(computePublicStaggerDelay(1), 0.055);
-  assert.equal(computePublicStaggerDelay(20), 0.22);
+  assert.equal(computePublicStaggerDelay(1), 0.06);
+  assert.equal(computePublicStaggerDelay(20), 0.24);
   assert.equal(computePublicStaggerDelay(Number.NaN), 0);
 });
 

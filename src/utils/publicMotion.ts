@@ -6,12 +6,12 @@ import type { PortalView } from '../types/vsg';
  * Kept strictly in transform/opacity space to protect VSG Connect layout and palette.
  */
 export const PUBLIC_MOTION_EASE = [0.22, 1, 0.36, 1] as const;
-export const PUBLIC_CROSSFADE_DURATION_S = 0.1;
-export const PUBLIC_REVEAL_DURATION_S = 0.52;
-export const PUBLIC_MASK_DURATION_S = 0.62;
-export const PUBLIC_PAGE_TRANSITION_S = 0.24;
-export const PUBLIC_STAGGER_STEP_S = 0.055;
-export const PUBLIC_STAGGER_MAX_S = 0.22;
+export const PUBLIC_CROSSFADE_DURATION_S = 0.22;
+export const PUBLIC_REVEAL_DURATION_S = 0.64;
+export const PUBLIC_MASK_DURATION_S = 0.72;
+export const PUBLIC_PAGE_TRANSITION_S = 0.32;
+export const PUBLIC_STAGGER_STEP_S = 0.06;
+export const PUBLIC_STAGGER_MAX_S = 0.24;
 
 /**
  * Protected portals never receive public animation enhancements.
@@ -40,12 +40,12 @@ const DESKTOP_DRIFT_TRACKS: ReadonlyArray<{
   damping: number;
   mass: number;
 }> = [
-  // Track 0 (3n+1): Reference scrub: 1, crisp gentle lift
-  { rangeY: [8, -8], stiffness: 150, damping: 28, mass: 0.45 },
-  // Track 1 (3n+2): Reference scrub: 2, deeper slower lag
-  { rangeY: [16, -16], stiffness: 95, damping: 26, mass: 0.65 },
-  // Track 2 (3n+3): Reference scrub: 1.5, intermediate fluid drift
-  { rangeY: [12, -12], stiffness: 120, damping: 27, mass: 0.55 },
+  // Track 0 (3n+1): crisp gentle lift
+  { rangeY: [7, -7], stiffness: 112, damping: 28, mass: 0.5 },
+  // Track 1 (3n+2): deeper slower lag
+  { rangeY: [14, -14], stiffness: 78, damping: 26, mass: 0.7 },
+  // Track 2 (3n+3): intermediate fluid drift
+  { rangeY: [10, -10], stiffness: 96, damping: 27, mass: 0.6 },
 ];
 
 /**

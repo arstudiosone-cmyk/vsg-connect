@@ -141,14 +141,14 @@ export function ProfileView({
 
   if (!currentUser) {
     return (
-      <div className="max-w-lg mx-auto py-10 space-y-6">
+      <div className="max-w-lg mx-auto py-4 sm:py-10 space-y-4 sm:space-y-6">
         <AuthPanel
           lang={lang}
           title={lang === 'dv' ? 'ވީއެސްޖީ ކަނެކްޓަށް ވަދެލައްވާ' : 'Sign in to VSG Connect'}
           subtitle={
             lang === 'dv'
-              ? 'ތިޔަ ބޭފުޅާގެ ޕްރޮފައިލް ބެލެހެއްޓުމަށާއި، ވިޔަފާރިތައް ސޭވްކުރުމަށާއި، ފޮޓޯއާއި ޚިޔާލު ހިއްސާކުރުމަށް ސައިން އިން ކުރައްވާ.'
-              : 'Sign in to manage your profile, save local businesses, submit island photos and reviews, or open the Business Portal.'
+              ? 'ޕްރޮފައިލް، ސޭވްކުރި ތަންތަން، އަދި ރިވިއުތައް ބެލެހެއްޓުމަށް.'
+              : 'Manage your profile, saved places, and reviews.'
           }
           onGoogleSignIn={onSignIn}
           onEmailSignIn={onEmailSignIn}
@@ -164,7 +164,7 @@ export function ProfileView({
   }
 
   return (
-    <div className="space-y-10 pb-14">
+    <div className="space-y-6 sm:space-y-10 pb-8 sm:pb-14">
       {currentUser.emailVerified === false && (
         <AuthPanel
           lang={lang}
@@ -204,10 +204,10 @@ export function ProfileView({
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Account Details Form */}
         <EditorialReveal className="lg:col-span-5">
-          <GlassCard variant="dashboard" className="p-6 h-full">
+          <GlassCard variant="dashboard" className="p-4 sm:p-6 h-full">
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {lang === 'dv' ? 'އަމިއްލަ މަޢުލޫމާތު' : 'Personal Information & Settings'}
@@ -274,8 +274,8 @@ export function ProfileView({
         </EditorialReveal>
 
         {/* Saved Businesses & Submissions */}
-        <EditorialReveal delay={0.08} className="lg:col-span-7 space-y-6">
-          <GlassCard variant="dashboard" className="p-6 space-y-4">
+        <EditorialReveal delay={0.08} className="lg:col-span-7 space-y-4 sm:space-y-6">
+          <GlassCard variant="dashboard" className="p-4 sm:p-6 space-y-3 sm:space-y-4">
             <div className="flex items-center gap-2">
               <Bookmark className="w-4 h-4 text-teal-500" />
               <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
@@ -326,7 +326,7 @@ export function ProfileView({
             )}
           </GlassCard>
 
-          <GlassCard variant="dashboard" className="p-6 space-y-4">
+          <GlassCard variant="dashboard" className="p-4 sm:p-6 space-y-3 sm:space-y-4">
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               {lang === 'dv' ? 'ހުށަހަޅާފައިވާ ފޮޓޯއާއި ރިވިއު' : 'Your Submitted Photos & Reviews'}
             </h2>
@@ -384,7 +384,7 @@ export function ProfileView({
       </div>
 
       {/* App Installation & Push Notification Preferences */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         <EditorialReveal className="lg:col-span-7">
           <NotificationSettingsSection
             uid={currentUser.uid}

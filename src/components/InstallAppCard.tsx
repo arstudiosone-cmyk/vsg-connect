@@ -172,12 +172,12 @@ export function IosInstallGuideModal({ open, onClose, lang }: IosInstallGuideMod
         role="dialog"
         aria-modal="true"
         aria-label={lang === 'dv' ? 'ހޯމް ސްކްރީނަށް އިތުރުކުރުން' : 'Install VSG Connect on iPhone and iPad'}
-        className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
+        className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-2.5 sm:p-4"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
       >
-        <div className="w-full max-w-md glass-panel-strong rounded-2xl p-5 sm:p-6 space-y-4 text-slate-900 dark:text-slate-100 shadow-2xl">
+        <div className="w-full max-w-md max-h-[90svh] overflow-y-auto no-scrollbar glass-panel-strong rounded-2xl p-4 sm:p-6 space-y-3.5 sm:space-y-4 text-slate-900 dark:text-slate-100 shadow-2xl">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-base font-semibold">
               {lang === 'dv' ? 'ހޯމް ސްކްރީނަށް އިތުރުކުރުން' : 'Install VSG Connect on iPhone & iPad'}

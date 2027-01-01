@@ -59,7 +59,7 @@ interface PageOrderBuilderPanelProps {
 const PAGE_OPTIONS: Array<{ id: PageId; label: string; navTarget: MainSection }> = [
   { id: 'home', label: 'Home Page', navTarget: 'home' },
   { id: 'about', label: 'About Us Page', navTarget: 'about' },
-  { id: 'gallery', label: 'Gallery & Reviews', navTarget: 'gallery' },
+  { id: 'gallery', label: 'Reviews', navTarget: 'gallery' },
   { id: 'marketplace', label: 'Marketplace', navTarget: 'marketplace' },
 ];
 

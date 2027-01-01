@@ -7,12 +7,10 @@ import {
   HeartHandshake,
   Instagram,
   Linkedin,
-  Mail,
   MapPin,
   Newspaper,
   Store,
   UserCheck,
-  Users,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -31,12 +29,13 @@ import type {
   TeamMember,
 } from '../types/vsg';
 import {
+  formatSocialHandleLink,
   getOrderedSectionsForPage,
   getVisibleTeamMembers,
   mergePageConfigurationWithDefaults,
   sanitizeMediaImageUrl,
 } from '../utils/aboutAndPageBuilder';
-import { pickLocalizedText, sanitizeExternalUrl, sanitizeMailtoHref } from '../utils/vsgLogic';
+import { pickLocalizedText } from '../utils/vsgLogic';
 import { BrandLogo } from './BrandLogo';
 import { CustomEditorialSection } from './CustomEditorialSection';
 import { JoinOurTeamForm } from './JoinOurTeamForm';
@@ -116,7 +115,7 @@ export function AboutView({
       return { url: raw, credit: about.aboutHeroImageCredit };
     }
     return resolveAuthenticGoidhooImage(
-      raw || AUTHENTIC_IMAGES.reefLagoon,
+      raw || AUTHENTIC_IMAGES.coastalPath,
       about.aboutHeroImageCredit,
     );
   }, [about.aboutHeroImageCredit, about.aboutHeroImageUrl]);
@@ -127,7 +126,7 @@ export function AboutView({
       return { url: raw, credit: about.storyImageCredit };
     }
     return resolveAuthenticGoidhooImage(
-      raw || AUTHENTIC_IMAGES.boduMagu,
+      raw || AUTHENTIC_IMAGES.beachHammocks,
       about.storyImageCredit,
     );
   }, [about.storyImageCredit, about.storyImageUrl]);
@@ -161,10 +160,10 @@ export function AboutView({
               : [about.introEn];
 
         return (
-          <div key={sec.id} className="space-y-8">
+          <div key={sec.id} className="space-y-4 sm:space-y-8">
             {/* Editorial Parallax Hero Banner */}
-            <figure className="space-y-2.5">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-900/15 dark:border-white/14 shadow-[0_24px_56px_-22px_rgba(2,8,23,0.5)] min-h-[260px] sm:min-h-[340px] flex items-end">
+            <figure className="space-y-1.5 sm:space-y-2.5">
+              <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-900/15 dark:border-white/14 shadow-[0_24px_56px_-22px_rgba(2,8,23,0.5)] min-h-[190px] sm:min-h-[340px] flex items-end">
                 <PublicMediaAperture depth={18} className="absolute inset-0 -z-20">
                   <ResilientImage
                     src={resolvedHero.url}
@@ -176,21 +175,21 @@ export function AboutView({
                   aria-hidden="true"
                   className="absolute inset-0 -z-10 bg-gradient-to-t from-[#04101c]/88 via-[#04101c]/42 to-[#04101c]/16"
                 />
-                <div className="relative z-10 p-6 sm:p-8 lg:p-10 max-w-3xl space-y-3 text-white">
-                  <div className="pb-1">
+                <div className="relative z-10 p-4 sm:p-8 lg:p-10 max-w-3xl space-y-2 sm:space-y-3 text-white">
+                  <div className="pb-0.5 sm:pb-1">
                     <BrandLogo size="lg" surface="dark" />
                   </div>
                   <p className="text-xs font-medium text-teal-300 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 shrink-0" />
                     {lang === 'dv' ? 'ށ. ގޮއިދޫ — ދިވެހިރާއްޖެ' : 'Shaviyani Goidhoo, Maldives'}
                   </p>
-                  <h1 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.025em]">
+                  <h1 className="text-xl sm:text-4xl font-extrabold tracking-[-0.025em]">
                     <PublicMaskedLine delay={0.06}>
                       {heroTitle}
                     </PublicMaskedLine>
                   </h1>
                   {sec.subtitleEn && (
-                    <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+                    <p className="text-xs sm:text-base text-slate-200 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
                       {pickLocalizedText(lang, sec.subtitleEn, sec.subtitleDv)}
                     </p>
                   )}
@@ -206,12 +205,9 @@ export function AboutView({
 
             {/* Section 1: About Visit Shaviyani Goidhoo */}
             <EditorialReveal>
-              <GlassCard variant="dashboard" className="p-6 sm:p-8 lg:p-10 space-y-5">
-                <SectionHeader
-                  kicker={lang === 'dv' ? 'އަޅުގަނޑުމެންގެ މަސައްކަތް' : 'Island Initiative'}
-                  title={introHeading}
-                />
-                <div className="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed max-w-4xl">
+              <GlassCard variant="dashboard" className="p-4 sm:p-8 lg:p-10 space-y-3 sm:space-y-5">
+                <SectionHeader title={introHeading} />
+                <div className="space-y-2.5 sm:space-y-4 text-[13px] sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed max-w-4xl">
                   {paragraphs.map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
@@ -241,14 +237,14 @@ export function AboutView({
               <GlassCard variant="solid" className="overflow-hidden">
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                   <div className="lg:col-span-5 flex flex-col justify-between bg-slate-950/5 dark:bg-black/20">
-                    <PublicMediaAperture depth={14} className="h-64 sm:h-72 lg:h-full lg:min-h-[340px]">
+                    <PublicMediaAperture depth={14} className="h-40 sm:h-72 lg:h-full lg:min-h-[340px]">
                       <ResilientImage
                         src={resolvedStoryImg.url}
                         alt="Bodu Magu and village street in Shaviyani Goidhoo"
                         className="w-full h-full object-cover"
                       />
                     </PublicMediaAperture>
-                    <div className="px-4 py-2 border-t border-slate-900/8 dark:border-white/8 text-[11px] text-slate-500 dark:text-slate-400 text-end">
+                    <div className="px-3.5 sm:px-4 py-1.5 sm:py-2 border-t border-slate-900/8 dark:border-white/8 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 text-end">
                       <span dir="ltr" className="ltr-isolate">
                         {lang === 'dv' ? 'ފޮޓޯ ކްރެޑިޓް: ' : 'Photo credit: '}
                         {resolvedStoryImg.credit || DEFAULT_GOIDHOO_PHOTO_CREDIT}
@@ -256,12 +252,9 @@ export function AboutView({
                     </div>
                   </div>
 
-                  <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 space-y-4 flex flex-col justify-center">
-                    <SectionHeader
-                      kicker={lang === 'dv' ? 'ފެށުނު ގޮތް' : 'How It Started'}
-                      title={storyHeading}
-                    />
-                    <div className="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <div className="lg:col-span-7 p-4 sm:p-8 lg:p-10 space-y-3 sm:space-y-4 flex flex-col justify-center">
+                    <SectionHeader title={storyHeading} />
+                    <div className="space-y-2.5 sm:space-y-4 text-[13px] sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
                       {storyParagraphs.map((paragraph, index) => (
                         <p key={index}>{paragraph}</p>
                       ))}
@@ -281,16 +274,15 @@ export function AboutView({
             : ['mission', 'vision'];
         return (
           <EditorialReveal key={sec.id}>
-            <section aria-label={sec.titleEn} className="space-y-5">
+            <section aria-label={sec.titleEn} className="space-y-3.5 sm:space-y-5">
               <SectionHeader
-                kicker={lang === 'dv' ? 'މަޤްޞަދު' : 'Purpose & Direction'}
                 title={pickLocalizedText(
                   lang,
                   about.missionVisionTitleEn || sec.titleEn,
                   about.missionVisionTitleDv || sec.titleDv,
                 )}
               />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
                 {order.map((blockKey) => {
                   const isMission = blockKey === 'mission';
                   const blockTitle = isMission
@@ -309,18 +301,18 @@ export function AboutView({
                     : pickLocalizedText(lang, about.visionEn, about.visionDv);
 
                   return (
-                    <GlassCard key={blockKey} variant="dashboard" className="p-6 sm:p-7 space-y-3 h-full">
-                      <div className="flex items-center gap-2.5 text-teal-700 dark:text-teal-300">
+                    <GlassCard key={blockKey} variant="dashboard" className="p-4 sm:p-7 space-y-2 sm:space-y-3 h-full">
+                      <div className="flex items-center gap-2 sm:gap-2.5 text-teal-700 dark:text-teal-300">
                         {isMission ? (
-                          <Compass className="w-5 h-5 shrink-0" />
+                          <Compass className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                         ) : (
-                          <Globe className="w-5 h-5 shrink-0" />
+                          <Globe className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                         )}
-                        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                        <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
                           {blockTitle}
                         </h3>
                       </div>
-                      <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <p className="text-[13px] sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
                         {blockBody}
                       </p>
                     </GlassCard>
@@ -337,9 +329,8 @@ export function AboutView({
         if (items.length === 0) return null;
         return (
           <EditorialReveal key={sec.id}>
-            <section aria-label={sec.titleEn} className="space-y-5">
+            <section aria-label={sec.titleEn} className="space-y-3.5 sm:space-y-5">
               <SectionHeader
-                kicker={lang === 'dv' ? 'މައިގަނޑު ދާއިރާތައް' : 'Core Pillars'}
                 title={pickLocalizedText(
                   lang,
                   about.focusTitleEn || sec.titleEn,
@@ -351,7 +342,7 @@ export function AboutView({
                   about.focusSubtitleDv,
                 )}
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-5">
+              <div className="grid grid-cols-2 lg:grid-cols-6 gap-2.5 sm:gap-5">
                 {items.map((item, idx) => {
                   const Icon = FOCUS_ICON_MAP[item.iconName ?? 'Compass'] || Compass;
                   const total = items.length;
@@ -359,7 +350,7 @@ export function AboutView({
                   const isLastTwoOfFive = remainderLg === 2 && idx >= total - 2;
                   const isLastOneOfFour = remainderLg === 1 && total > 1 && idx === total - 1;
                   const isOddLastSm = total % 2 === 1 && total > 1 && idx === total - 1;
-                  const spanClass = `${isOddLastSm ? 'sm:col-span-2 ' : ''}${
+                  const spanClass = `${isOddLastSm ? 'col-span-2 ' : ''}${
                     isLastTwoOfFive
                       ? 'lg:col-span-3'
                       : isLastOneOfFour
@@ -369,14 +360,14 @@ export function AboutView({
                   return (
                     <PublicScrollDriftItem key={item.id} index={idx} intensity={0.45} className={`h-full ${spanClass}`}>
                     <TiltCard className="h-full rounded-2xl" maxTiltDeg={3.5}>
-                    <GlassCard variant="dashboard" interactive className="p-6 space-y-3 h-full">
-                      <div className="w-10 h-10 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400">
-                        <Icon className="w-5 h-5" />
+                    <GlassCard variant="dashboard" interactive className="p-3.5 sm:p-6 space-y-2 sm:space-y-3 h-full">
+                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400">
+                        <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
-                      <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="text-[13px] sm:text-lg font-semibold leading-snug text-slate-900 dark:text-slate-100">
                         {pickLocalizedText(lang, item.titleEn, item.titleDv)}
                       </h3>
-                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-[11.5px] sm:text-sm text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed">
                         {pickLocalizedText(lang, item.descriptionEn, item.descriptionDv)}
                       </p>
                     </GlassCard>
@@ -395,7 +386,6 @@ export function AboutView({
           <EditorialReveal key={sec.id}>
             <section aria-label={sec.titleEn} className="space-y-5">
               <SectionHeader
-                kicker={lang === 'dv' ? 'ޓީމު' : 'Contributors'}
                 title={pickLocalizedText(
                   lang,
                   about.teamTitleEn || sec.titleEn,
@@ -413,51 +403,60 @@ export function AboutView({
                   Team profiles are currently being updated.
                 </GlassCard>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
                   {publishedTeam.map((member, idx) => {
                     const hasName = member.name.trim().length > 0;
                     const displayHeading = hasName ? member.name.trim() : member.position;
                     const safePhotoUrl = sanitizeMediaImageUrl(member.photoUrl);
                     const hasPhoto = Boolean(safePhotoUrl);
-                    const fbUrl = sanitizeExternalUrl(member.socialLinks?.facebook);
-                    const igUrl = sanitizeExternalUrl(member.socialLinks?.instagram);
-                    const liUrl = sanitizeExternalUrl(member.socialLinks?.linkedin);
-                    const webUrl = sanitizeExternalUrl(member.socialLinks?.website);
-                    const hasSocials = Boolean(fbUrl || igUrl || liUrl || webUrl);
+                    const fbLink = formatSocialHandleLink('facebook', member.socialLinks?.facebook);
+                    const igLink = formatSocialHandleLink('instagram', member.socialLinks?.instagram);
+                    const xLink = formatSocialHandleLink('twitter', member.socialLinks?.twitter);
+                    const ttLink = formatSocialHandleLink('tiktok', member.socialLinks?.tiktok);
+                    const liLink = formatSocialHandleLink('linkedin', member.socialLinks?.linkedin);
+                    const webLink = formatSocialHandleLink('website', member.socialLinks?.website);
+                    const socialItems = [
+                      fbLink ? { key: 'facebook', label: 'Facebook', ...fbLink, icon: ExternalLink } : null,
+                      igLink ? { key: 'instagram', label: 'Instagram', ...igLink, icon: Instagram } : null,
+                      xLink ? { key: 'twitter', label: 'X', ...xLink, icon: ExternalLink } : null,
+                      ttLink ? { key: 'tiktok', label: 'TikTok', ...ttLink, icon: ExternalLink } : null,
+                      liLink ? { key: 'linkedin', label: 'LinkedIn', ...liLink, icon: Linkedin } : null,
+                      webLink ? { key: 'website', label: 'Website', ...webLink, icon: Globe } : null,
+                    ].filter((item): item is NonNullable<typeof item> => Boolean(item));
 
                     return (
                       <PublicReveal key={member.id} index={idx} yOffset={12} className="h-full">
                       <GlassCard
                         variant="solid"
-                        className="p-6 sm:p-7 flex flex-col justify-between gap-4 h-full"
+                        className="p-4 sm:p-8 flex flex-col justify-between gap-3 sm:gap-4 h-full"
                       >
-                        <div className="space-y-4">
-                          <div className="flex items-start gap-4">
+                        <div className="space-y-3 sm:space-y-4">
+                          <div className="flex items-start gap-3 sm:gap-4">
                             {hasPhoto && safePhotoUrl ? (
                               <img
                                 src={safePhotoUrl}
                                 alt={displayHeading}
                                 referrerPolicy="no-referrer"
-                                className="w-16 h-16 rounded-2xl object-cover border border-slate-900/12 dark:border-white/15 shrink-0"
+                                className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl object-cover border border-slate-900/12 dark:border-white/15 shrink-0"
                               />
                             ) : (
                               <div
                                 aria-hidden="true"
-                                className="w-16 h-16 rounded-2xl bg-slate-900/6 dark:bg-white/8 border border-slate-900/10 dark:border-white/12 flex items-center justify-center text-base font-bold text-teal-700 dark:text-teal-300 shrink-0"
+                                className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-slate-900/6 dark:bg-white/8 border border-slate-900/10 dark:border-white/12 flex items-center justify-center text-sm sm:text-base font-bold text-teal-700 dark:text-teal-300 shrink-0"
                               >
                                 {hasName ? (
                                   getInitials(member.name, member.position)
                                 ) : (
-                                  <UserCheck className="w-6 h-6" />
+                                  <UserCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                                 )}
                               </div>
                             )}
 
-                            <div className="min-w-0 space-y-1">
-                              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                            <div className="min-w-0 space-y-1 sm:space-y-2">
+                              <h3 className="text-base sm:text-xl font-bold text-slate-900 dark:text-slate-100">
                                 {displayHeading}
                               </h3>
-                              <p className="text-xs sm:text-sm font-medium text-teal-700 dark:text-teal-300">
+                              <p className="text-xs sm:text-sm font-semibold text-teal-700 dark:text-teal-300">
                                 {hasName
                                   ? member.position
                                   : lang === 'dv'
@@ -468,71 +467,42 @@ export function AboutView({
                           </div>
 
                           {member.bio && (
-                            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                            <p className="text-[13px] sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                               {member.bio}
                             </p>
                           )}
 
                           {member.responsibilities && member.responsibilities.length > 0 && (
-                            <div className="space-y-1.5 pt-2 border-t border-slate-900/8 dark:border-white/8">
-                              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400">
+                            <div className="space-y-1.5 sm:space-y-2 pt-3 sm:pt-4 border-t border-slate-900/8 dark:border-white/8">
+                              <p className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 dark:text-slate-400">
                                 {lang === 'dv' ? 'ޒިންމާތައް' : 'Key Responsibilities'}
                               </p>
-                              <ul className="space-y-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc ps-4">
-                                {member.responsibilities.map((resp, idx) => (
-                                  <li key={idx}>{resp}</li>
+                              <ul className="space-y-1 sm:space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 list-disc ps-4">
+                                {member.responsibilities.map((resp, rIdx) => (
+                                  <li key={rIdx}>{resp}</li>
                                 ))}
                               </ul>
                             </div>
                           )}
                         </div>
 
-                        {hasSocials && (
-                          <div className="pt-3 border-t border-slate-900/8 dark:border-white/8 flex flex-wrap items-center gap-3 text-xs">
-                            {fbUrl && (
+                        {socialItems.length > 0 && (
+                          <div className="pt-3 sm:pt-4 border-t border-slate-900/8 dark:border-white/8 flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+                            {socialItems.map(({ key, label, url, handle, icon: SocialIcon }) => (
                               <a
-                                href={fbUrl}
+                                key={key}
+                                href={url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-300"
+                                aria-label={`${displayHeading} on ${label} (${handle})`}
+                                className="inline-flex items-center gap-2 font-medium text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-300 transition-colors"
                               >
-                                <ExternalLink className="w-3.5 h-3.5" />
-                                <span>Facebook</span>
+                                <SocialIcon className="w-4 h-4 shrink-0" />
+                                <span dir="ltr" className="ltr-isolate">
+                                  {handle}
+                                </span>
                               </a>
-                            )}
-                            {igUrl && (
-                              <a
-                                href={igUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-300"
-                              >
-                                <Instagram className="w-3.5 h-3.5" />
-                                <span>Instagram</span>
-                              </a>
-                            )}
-                            {liUrl && (
-                              <a
-                                href={liUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-300"
-                              >
-                                <Linkedin className="w-3.5 h-3.5" />
-                                <span>LinkedIn</span>
-                              </a>
-                            )}
-                            {webUrl && (
-                              <a
-                                href={webUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:text-teal-600 dark:hover:text-teal-300"
-                              >
-                                <Globe className="w-3.5 h-3.5" />
-                                <span>Website</span>
-                              </a>
-                            )}
+                            ))}
                           </div>
                         )}
                       </GlassCard>
@@ -562,16 +532,16 @@ export function AboutView({
         return (
           <EditorialReveal key={sec.id}>
             <section aria-label={volHeading}>
-              <GlassCard variant="solid" className="p-6 sm:p-8 lg:p-10 space-y-5">
-                <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
-                    <HeartHandshake className="w-5 h-5" />
+              <GlassCard variant="solid" className="p-4 sm:p-8 lg:p-10 space-y-3 sm:space-y-5">
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+                    <HeartHandshake className="w-4 h-4 sm:w-5 sm:h-5" />
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
+                  <h2 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
                     {volHeading}
                   </h2>
                 </div>
-                <div className="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed max-w-4xl">
+                <div className="space-y-2.5 sm:space-y-4 text-[13px] sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed max-w-4xl">
                   {volParagraphs.map((paragraph, idx) => (
                     <p key={idx}>{paragraph}</p>
                   ))}
@@ -597,9 +567,9 @@ export function AboutView({
 
         return (
           <EditorialReveal key={sec.id}>
-            <section id="join-our-team" aria-label={joinHeading} className="space-y-6">
-              <GlassCard variant="solid" className="p-6 sm:p-8 space-y-4">
-                <div className="flex items-center gap-2.5 text-teal-700 dark:text-teal-300 text-xs font-semibold uppercase tracking-[0.08em]">
+            <section id="join-our-team" aria-label={joinHeading} className="space-y-3.5 sm:space-y-6">
+              <GlassCard variant="solid" className="p-4 sm:p-8 space-y-2.5 sm:space-y-4">
+                <div className="flex items-center gap-2 sm:gap-2.5 text-teal-700 dark:text-teal-300 text-xs font-semibold uppercase tracking-[0.08em]">
                   <Handshake className="w-4 h-4 shrink-0" />
                   <span>
                     {pickLocalizedText(
@@ -609,10 +579,10 @@ export function AboutView({
                     )}
                   </span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+                <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
                   {joinHeading}
                 </h2>
-                <div className="space-y-3 text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed max-w-3xl">
+                <div className="space-y-2 sm:space-y-3 text-[13px] sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed max-w-3xl">
                   {joinParagraphs.map((paragraph, idx) => (
                     <p key={idx}>{paragraph}</p>
                   ))}
@@ -644,30 +614,8 @@ export function AboutView({
   };
 
   return (
-    <div className="space-y-12 pb-14">
+    <div className="space-y-6 sm:space-y-12 pb-8 sm:pb-14">
       {orderedSections.map((sec) => renderSection(sec))}
-
-      {/* Contact & Editorial Verification Notice */}
-      <GlassCard variant="solid" className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1 max-w-2xl">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Users className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-            <span>{lang === 'dv' ? 'ގުޅޭނެ މަޢުލޫމާތު' : 'Platform & Verification Notice'}</span>
-          </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {pickLocalizedText(lang, about.councilNoteEn, about.councilNoteDv)}
-          </p>
-        </div>
-        {about.contactEmail && sanitizeMailtoHref(about.contactEmail) && (
-          <a
-            href={sanitizeMailtoHref(about.contactEmail)!}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[linear-gradient(to_bottom,var(--accent-from),var(--accent-to))] hover:brightness-106 text-white text-xs font-medium shadow-[0_8px_18px_-6px_var(--accent-shadow),inset_0_1px_0_rgba(255,255,255,0.26)] border border-[color:var(--accent-border)] transition-all shrink-0"
-          >
-            <Mail className="w-3.5 h-3.5" />
-            {about.contactEmail}
-          </a>
-        )}
-      </GlassCard>
 
       {/* Place Detail Liquid Glass Modal */}
       <ModalPortal>
@@ -684,16 +632,16 @@ export function AboutView({
               onClick={(e) => {
                 if (e.target === e.currentTarget) onSelectPlace(null);
               }}
-              className="fixed inset-0 z-[80] bg-slate-950/75 flex items-center justify-center p-4"
+              className="fixed inset-0 z-[80] bg-slate-950/75 flex items-center justify-center p-2.5 sm:p-4"
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.97, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97, y: 8 }}
                 transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="glass-panel-strong liquid-specular w-full max-w-xl max-h-[90svh] overflow-y-auto no-scrollbar rounded-3xl overflow-hidden"
+                className="glass-panel-strong liquid-specular w-full max-w-xl max-h-[90svh] overflow-y-auto no-scrollbar rounded-2xl sm:rounded-3xl overflow-hidden"
               >
-                <div className="relative h-56">
+                <div className="relative h-40 sm:h-56">
                   <ResilientImage
                     src={resolvedActivePlaceImage?.url ?? ''}
                     alt={activePlace.nameEn}
@@ -708,13 +656,13 @@ export function AboutView({
                     <X className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="px-6 py-2.5 border-b border-slate-900/10 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="px-4 sm:px-6 py-2 sm:py-2.5 border-b border-slate-900/10 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400">
                   <span dir="ltr" className="ltr-isolate">
                     {lang === 'dv' ? 'ފޮޓޯ ކްރެޑިޓް: ' : 'Photo credit: '}
                     {resolvedActivePlaceImage?.credit || DEFAULT_GOIDHOO_PHOTO_CREDIT}
                   </span>
                 </div>
-                <div className="p-6 space-y-3">
+                <div className="p-4 sm:p-6 space-y-2.5 sm:space-y-3">
                   <p className="text-xs text-teal-600 dark:text-teal-400 font-mono tabular-nums">
                     {activePlace.category} ·{' '}
                     <span dir="ltr" className="ltr-isolate">

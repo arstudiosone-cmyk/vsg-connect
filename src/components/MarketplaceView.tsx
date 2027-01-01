@@ -229,12 +229,11 @@ export function MarketplaceView({
         return (
       <SectionHeader
         key={sec.id}
-        kicker={lang === 'dv' ? 'ށ. ގޮއިދޫ ބާޒާރު' : 'Shaviyani Goidhoo Marketplace'}
-        title={lang === 'dv' ? 'ވިޔަފާރިތަކާއި ޚިދުމަތްތައް' : 'Local Businesses & Services'}
+        title={lang === 'dv' ? 'ބާޒާރު' : 'Marketplace'}
         description={
           lang === 'dv'
-            ? 'ރަށުގެ ފިހާރަތަކާއި، ކެފޭތަކާއި، ގެސްޓްހައުސްތަކާއި، ބައިސްކަލު އަދި ބަގީ ޚިދުމަތްތައް.'
-            : 'Verified accommodation, cafés, island farming produce, bike rentals, and electric buggy services across Shaviyani Goidhoo.'
+            ? 'ރަށުގެ ވިޔަފާރިތަކާއި ޚިދުމަތްތައް.'
+            : 'Local shops, cafés, stays, rentals & services.'
         }
         action={
           <Button variant="secondary" size="sm" onClick={onOpenBusinessPortal}>
@@ -275,10 +274,10 @@ export function MarketplaceView({
 
       case 'marketplace_directory':
         return (
-          <div key={sec.id} className="space-y-9">
+          <div key={sec.id} className="space-y-5 sm:space-y-9">
       {/* Floating Liquid Glass Search & Filtering Dock */}
-      <div className="glass-elevated liquid-specular rounded-2xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="glass-elevated liquid-specular rounded-2xl p-3 sm:p-5 space-y-2.5 sm:space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
           <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-teal-500 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <FieldInput
@@ -296,7 +295,7 @@ export function MarketplaceView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5 sm:gap-2 -mx-1 px-1 pb-0.5 sm:pb-0">
           <button
             type="button"
             onClick={() => onSelectCategory('all')}
@@ -348,13 +347,13 @@ export function MarketplaceView({
 
       {/* Results Grid or Authentic Empty State */}
       {filtered.length === 0 ? (
-        <GlassCard variant="solid" className="p-10 text-center space-y-4">
-          <Store className="w-8 h-8 text-teal-600/70 dark:text-teal-400/70 mx-auto" />
+        <GlassCard variant="solid" className="p-6 sm:p-10 text-center space-y-3 sm:space-y-4">
+          <Store className="w-7 h-7 sm:w-8 sm:h-8 text-teal-600/70 dark:text-teal-400/70 mx-auto" />
           <div className="space-y-1.5 max-w-md mx-auto">
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               {lang === 'dv' ? 'މި ބައިގައި ވިޔަފާރިއެއް ނެތް' : 'No verified listings here yet'}
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {copy.noBusinessesYet}
             </p>
           </div>
@@ -363,7 +362,7 @@ export function MarketplaceView({
           </Button>
         </GlassCard>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
           {filtered.map((biz, idx) => {
             const rating = computeVerifiedRatingSummary(reviews, biz.id);
             const cat = categories.find((c) => c.slug === biz.categorySlug);
@@ -390,7 +389,7 @@ export function MarketplaceView({
                         className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent pointer-events-none"
                       />
                     </div>
-                    <div className="p-5 space-y-2.5">
+                    <div className="p-3.5 sm:p-5 space-y-2 sm:space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <span className="font-medium text-teal-700 dark:text-teal-300">
                           {cat ? pickLocalizedText(lang, cat.nameEn, cat.nameDv) : formatCategorySlugLabel(biz.categorySlug)}
@@ -402,16 +401,16 @@ export function MarketplaceView({
                           </span>
                         )}
                       </div>
-                      <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-100">
                         {pickLocalizedText(lang, biz.nameEn, biz.nameDv)}
                       </h3>
-                      <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
                         {pickLocalizedText(lang, biz.taglineEn || biz.descriptionEn, biz.taglineDv || biz.descriptionDv)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="px-5 pb-5 flex items-center gap-2">
+                  <div className="px-3.5 pb-3.5 sm:px-5 sm:pb-5 flex items-center gap-2">
                     <Button
                       variant="primary"
                       size="sm"
@@ -459,7 +458,7 @@ export function MarketplaceView({
   };
 
   return (
-    <div className="space-y-9 pb-14">
+    <div className="space-y-5 sm:space-y-9 pb-8 sm:pb-14">
       {orderedSections.map((sec) => renderMarketplaceSection(sec))}
 
       {/* Business Detail & Enquiry Liquid Glass Modal */}
@@ -477,16 +476,16 @@ export function MarketplaceView({
               onClick={(e) => {
                 if (e.target === e.currentTarget) onSelectBusiness(null);
               }}
-              className="fixed inset-0 z-[80] bg-slate-950/75 flex items-center justify-center p-4 overflow-y-auto"
+              className="fixed inset-0 z-[80] bg-slate-950/75 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto"
             >
             <motion.div
               initial={{ opacity: 0, scale: 0.97, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-panel-strong liquid-specular w-full max-w-2xl max-h-[90svh] flex flex-col rounded-3xl overflow-hidden my-4"
+              className="glass-panel-strong liquid-specular w-full max-w-2xl max-h-[90svh] flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden my-2 sm:my-4"
             >
-              <div className="relative h-52 sm:h-64 shrink-0">
+              <div className="relative h-40 sm:h-64 shrink-0">
                 <ResilientImage
                   src={activeBusiness.coverImageUrl}
                   alt={activeBusiness.nameEn}
@@ -506,7 +505,7 @@ export function MarketplaceView({
                 </button>
               </div>
 
-              <div className="p-6 space-y-6 flex-1 min-h-0 overflow-y-auto no-scrollbar">
+              <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 flex-1 min-h-0 overflow-y-auto no-scrollbar">
                 {(() => {
                   const activeCat = categories.find((c) => c.slug === activeBusiness.categorySlug);
                   const activeCatLabel = activeCat

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { cn } from '../../lib/utils';
 import { computeParallaxCapability } from '../../utils/vsgLogic';
+import { PUBLIC_MOTION_EASE, PUBLIC_REVEAL_DURATION_S } from '../../utils/publicMotion';
 
 export function useParallaxCapability() {
   const prefersReduced = useReducedMotion();
@@ -41,11 +42,17 @@ export function ParallaxMediaFrame({
     target: containerRef,
     offset: ['start end', 'end start'],
   });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 28,
+    mass: 0.5,
+    restDelta: 0.001,
+  });
 
   const shift = Math.round(depth * scaleFactor);
-  const y = useTransform(scrollYProgress, [0, 1], [-shift, shift]);
+  const y = useTransform(smoothProgress, [0, 1], [-shift, shift]);
   const scale = useTransform(
-    scrollYProgress,
+    smoothProgress,
     [0, 1],
     enabled ? scaleRange : [1, 1],
   );
@@ -80,9 +87,15 @@ export function ParallaxLayer({
     target: ref,
     offset: ['start end', 'end start'],
   });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 28,
+    mass: 0.5,
+    restDelta: 0.001,
+  });
 
   const y = useTransform(
-    scrollYProgress,
+    smoothProgress,
     [0, 1],
     [offsetY[0] * scaleFactor, offsetY[1] * scaleFactor],
   );
@@ -119,11 +132,11 @@ export function EditorialReveal({
     <motion.div
       initial={{ opacity: 0, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 0.1 }}
       transition={{
-        duration: 0.48,
+        duration: PUBLIC_REVEAL_DURATION_S,
         delay,
-        ease: [0.16, 1, 0.3, 1],
+        ease: PUBLIC_MOTION_EASE,
       }}
       className={className}
     >

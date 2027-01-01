@@ -1382,5 +1382,15 @@ service cloud.firestore {
     match /mfa_audit_logs/{logId} {
       allow read, write: if false;
     }
+
+    // Server-side WebAuthn passkey public keys & metadata (accessed via Admin SDK only)
+    match /user_passkeys/{credentialId} {
+      allow read, write: if false;
+    }
+
+    // Single-use WebAuthn challenges (accessed via Admin SDK only)
+    match /passkey_challenges/{challengeId} {
+      allow read, write: if false;
+    }
   }
 }

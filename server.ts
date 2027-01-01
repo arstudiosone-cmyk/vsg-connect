@@ -8,16 +8,32 @@ import { cert, getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import {
+  generateAuthenticationOptions,
+  generateRegistrationOptions,
+  verifyAuthenticationResponse,
+  verifyRegistrationResponse,
+  type AuthenticationResponseJSON,
+  type AuthenticatorTransport,
+  type RegistrationResponseJSON,
+} from '@simplewebauthn/server';
+import {
   FirestoreAdminMfaAdapter,
   InMemoryMfaPersistenceAdapter,
 } from './server/mfaFirestoreAdminAdapter.ts';
+import {
+  FirestoreAdminPasskeyStore,
+  InMemoryPasskeyStore,
+  type PasskeyStore,
+} from './server/passkeyStore.ts';
 import { getPortalRouteConfig } from './src/utils/adminRoute.ts';
 import {
+  createSignedSessionToken,
   isAllowedOriginWeb,
   isMfaEnforced,
   isVerifiedPrimaryOwnerClaims,
   normalizeEmail,
   parseSessionSecret,
+  randomUuid,
   type SessionRole,
 } from './src/utils/mfaSecurity.ts';
 import {
@@ -25,11 +41,26 @@ import {
   MfaServiceError,
   type MfaCallerIdentity,
 } from './src/utils/mfaService.ts';
-import { parseEncryptionKey } from './src/utils/totpEngine.ts';
+import {
+  isAllowedPasskeyRole,
+  isChallengeRecordUsable,
+  MAX_PASSKEYS_PER_USER,
+  PASSKEY_CHALLENGE_TTL_MS,
+  PASSKEY_RP_NAME,
+  resolveWebAuthnOriginConfig,
+  sanitizePasskeyLabel,
+  toPublicPasskeySummary,
+} from './src/utils/passkeySecurity.ts';
+import { base64UrlToBytes, bytesToBase64Url, parseEncryptionKey } from './src/utils/totpEngine.ts';
 import {
   mfaCodeApiSchema,
   mfaRecoveryCodeApiSchema,
   notificationSendApiSchema,
+  passkeyAuthOptionsSchema,
+  passkeyAuthVerifySchema,
+  passkeyCredentialIdSchema,
+  passkeyRegisterOptionsSchema,
+  passkeyRegisterVerifySchema,
 } from './src/utils/validationSchemas.ts';
 import { readJwtAudienceClaim } from './src/utils/vsgLogic.ts';
 
@@ -158,6 +189,11 @@ const mfaService = new MfaService(activeAdapter, {
   encryptionKey: MFA_ENCRYPTION_KEY,
   mfaRequired: MFA_REQUIRED,
 });
+const passkeyStore: PasskeyStore = usePersistentAdapter
+  ? new FirestoreAdminPasskeyStore(adminDb)
+  : new InMemoryPasskeyStore();
+const canMintCustomToken =
+  hasServiceAccount || Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim());
 
 interface AuthenticatedRequest extends Request {
   decodedToken?: DecodedIdToken;
@@ -619,6 +655,385 @@ async function startServer() {
       res.json(result);
     } catch (err) {
       handleMfaRouteError(res, err);
+    }
+  });
+
+  // ── Optional WebAuthn / Google Passkey Endpoints (Superadmin & Staff only) ──
+  const getRequestWebAuthnConfig = (req: Request) =>
+    resolveWebAuthnOriginConfig({
+      origin: typeof req.headers.origin === 'string' ? req.headers.origin : null,
+      host: typeof req.headers.host === 'string' ? req.headers.host : null,
+      forwardedHost:
+        typeof req.headers['x-forwarded-host'] === 'string'
+          ? req.headers['x-forwarded-host']
+          : null,
+      appUrl: process.env.APP_URL ?? null,
+      configuredRpId: process.env.RP_ID ?? process.env.WEBAUTHN_RP_ID ?? null,
+      configuredOrigins: process.env.WEBAUTHN_EXPECTED_ORIGINS ?? null,
+    });
+
+  app.get('/api/passkey/credentials', authLimiter, requireAuthenticatedCaller, async (req: AuthenticatedRequest, res) => {
+    const caller = req.callerIdentity!;
+    if (!isAllowedPasskeyRole(caller.role)) {
+      res.status(403).json({ error: 'Passkeys are available for Superadmin and Staff accounts only.' });
+      return;
+    }
+    try {
+      const list = await passkeyStore.listUserPasskeys(caller.uid);
+      res.json({ credentials: list.map(toPublicPasskeySummary) });
+    } catch {
+      res.status(500).json({ error: 'Could not load registered passkeys.' });
+    }
+  });
+
+  app.post('/api/passkey/register/options', authLimiter, requireAuthenticatedCaller, async (req: AuthenticatedRequest, res) => {
+    const caller = req.callerIdentity!;
+    if (!caller.emailVerified || !isAllowedPasskeyRole(caller.role)) {
+      res.status(403).json({ error: 'Verified Superadmin or Staff access is required to register a passkey.' });
+      return;
+    }
+    const parsed = passkeyRegisterOptionsSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid passkey options request.' });
+      return;
+    }
+
+    try {
+      const existing = await passkeyStore.listUserPasskeys(caller.uid);
+      if (existing.length >= MAX_PASSKEYS_PER_USER) {
+        res.status(400).json({
+          error: `Maximum of ${MAX_PASSKEYS_PER_USER} passkeys reached. Remove an old passkey first.`,
+        });
+        return;
+      }
+
+      const webauthn = getRequestWebAuthnConfig(req);
+      const options = await generateRegistrationOptions({
+        rpName: PASSKEY_RP_NAME,
+        rpID: webauthn.rpID,
+        userID: new TextEncoder().encode(caller.uid).slice(),
+        userName: caller.email,
+        userDisplayName: caller.email,
+        attestationType: 'none',
+        excludeCredentials: existing.map((cred) => ({
+          id: cred.id,
+          transports: cred.transports as AuthenticatorTransport[],
+        })),
+        authenticatorSelection: {
+          residentKey: 'required',
+          userVerification: 'required',
+        },
+        timeout: 60_000,
+      });
+
+      const challengeId = randomUuid();
+      const nowMs = Date.now();
+      await passkeyStore.saveChallenge({
+        challengeId,
+        challenge: options.challenge,
+        purpose: 'register',
+        uid: caller.uid,
+        email: caller.email,
+        rpID: webauthn.rpID,
+        expectedOrigin: webauthn.primaryOrigin,
+        expiresAtMs: nowMs + PASSKEY_CHALLENGE_TTL_MS,
+        createdAtMs: nowMs,
+        consumedAtMs: null,
+      });
+
+      res.json({ challengeId, options });
+    } catch (err) {
+      console.error('[passkey] register/options failed:', err instanceof Error ? err.message : 'unknown');
+      res.status(500).json({ error: 'Could not start passkey registration.' });
+    }
+  });
+
+  app.post('/api/passkey/register/verify', authLimiter, requireAuthenticatedCaller, async (req: AuthenticatedRequest, res) => {
+    const caller = req.callerIdentity!;
+    if (!caller.emailVerified || !isAllowedPasskeyRole(caller.role)) {
+      res.status(403).json({ error: 'Verified Superadmin or Staff access is required.' });
+      return;
+    }
+    const parsed = passkeyRegisterVerifySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid passkey registration payload.' });
+      return;
+    }
+
+    try {
+      const challengeRecord = await passkeyStore.consumeChallenge(parsed.data.challengeId);
+      if (
+        !isChallengeRecordUsable(challengeRecord, 'register') ||
+        challengeRecord.uid !== caller.uid
+      ) {
+        res.status(400).json({ error: 'Passkey challenge expired or invalid. Please try again.' });
+        return;
+      }
+
+      const webauthn = getRequestWebAuthnConfig(req);
+      if (
+        challengeRecord.rpID !== webauthn.rpID ||
+        !webauthn.expectedOrigins.includes(challengeRecord.expectedOrigin)
+      ) {
+        logSecurityEvent('passkey_register_origin_mismatch', req, { uid: caller.uid.slice(0, 8) });
+        res.status(403).json({ error: 'Passkey origin mismatch.' });
+        return;
+      }
+
+      const attestation = parsed.data.response as unknown as RegistrationResponseJSON;
+      const verification = await verifyRegistrationResponse({
+        response: attestation,
+        expectedChallenge: challengeRecord.challenge,
+        expectedOrigin: challengeRecord.expectedOrigin,
+        expectedRPID: challengeRecord.rpID,
+        requireUserVerification: true,
+      });
+
+      if (!verification.verified || !verification.registrationInfo) {
+        res.status(400).json({ error: 'Passkey registration could not be verified.' });
+        return;
+      }
+
+      const { credential, credentialDeviceType, credentialBackedUp, aaguid } =
+        verification.registrationInfo;
+
+      const existingCred = await passkeyStore.getPasskeyById(credential.id);
+      if (existingCred) {
+        res.status(409).json({ error: 'This passkey is already registered.' });
+        return;
+      }
+
+      const transports = Array.isArray(credential.transports)
+        ? credential.transports.filter((t): t is string => typeof t === 'string')
+        : Array.isArray(attestation.response?.transports)
+          ? attestation.response.transports.filter((t): t is string => typeof t === 'string')
+          : [];
+
+      const record = {
+        id: credential.id,
+        uid: caller.uid,
+        email: caller.email,
+        label: sanitizePasskeyLabel(parsed.data.label),
+        publicKeyB64: bytesToBase64Url(credential.publicKey),
+        counter: credential.counter,
+        transports,
+        deviceType: credentialDeviceType,
+        backedUp: credentialBackedUp,
+        aaguid,
+        createdAtMs: Date.now(),
+        lastUsedAtMs: null,
+      };
+      await passkeyStore.savePasskey(record);
+      logSecurityEvent('passkey_registered', req, { uid: caller.uid.slice(0, 8) });
+      res.status(201).json({ credential: toPublicPasskeySummary(record) });
+    } catch (err) {
+      logSecurityEvent('passkey_register_failed', req, { uid: caller.uid.slice(0, 8) });
+      res.status(400).json({
+        error: err instanceof Error && err.message.includes('origin')
+          ? 'Passkey origin check failed for this domain.'
+          : 'Passkey verification failed. Please try again.',
+      });
+    }
+  });
+
+  app.delete('/api/passkey/credentials/:id', authLimiter, requireAuthenticatedCaller, async (req: AuthenticatedRequest, res) => {
+    const caller = req.callerIdentity!;
+    if (!isAllowedPasskeyRole(caller.role)) {
+      res.status(403).json({ error: 'Forbidden.' });
+      return;
+    }
+    const parsedId = passkeyCredentialIdSchema.safeParse(req.params.id);
+    if (!parsedId.success) {
+      res.status(400).json({ error: 'Invalid passkey identifier.' });
+      return;
+    }
+    try {
+      const deleted = await passkeyStore.deletePasskey(parsedId.data, caller.uid);
+      if (!deleted) {
+        res.status(404).json({ error: 'Passkey not found.' });
+        return;
+      }
+      logSecurityEvent('passkey_deleted', req, { uid: caller.uid.slice(0, 8) });
+      res.json({ ok: true });
+    } catch {
+      res.status(500).json({ error: 'Could not remove passkey.' });
+    }
+  });
+
+  app.post('/api/passkey/auth/options', authLimiter, async (req, res) => {
+    const parsed = passkeyAuthOptionsSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid passkey sign-in request.' });
+      return;
+    }
+
+    try {
+      const webauthn = getRequestWebAuthnConfig(req);
+      let allowCredentials: { id: string; transports?: AuthenticatorTransport[] }[] | undefined;
+
+      const requestedEmail = normalizeEmail(parsed.data.email);
+      if (requestedEmail && usePersistentAdapter) {
+        try {
+          const userRecord = await adminAuth.getUserByEmail(requestedEmail);
+          const role = await activeAdapter.resolveCallerRole(
+            userRecord.uid,
+            normalizeEmail(userRecord.email),
+            userRecord.emailVerified === true,
+          );
+          if (userRecord.emailVerified && isAllowedPasskeyRole(role)) {
+            const creds = await passkeyStore.listUserPasskeys(userRecord.uid);
+            if (creds.length > 0) {
+              allowCredentials = creds.map((cred) => ({
+                id: cred.id,
+                transports: cred.transports as AuthenticatorTransport[],
+              }));
+            }
+          }
+        } catch {
+          // Silently fall back to discoverable passkey request to prevent email enumeration
+        }
+      }
+
+      const options = await generateAuthenticationOptions({
+        rpID: webauthn.rpID,
+        allowCredentials,
+        userVerification: 'required',
+        timeout: 60_000,
+      });
+
+      const challengeId = randomUuid();
+      const nowMs = Date.now();
+      await passkeyStore.saveChallenge({
+        challengeId,
+        challenge: options.challenge,
+        purpose: 'authenticate',
+        uid: null,
+        email: requestedEmail || null,
+        rpID: webauthn.rpID,
+        expectedOrigin: webauthn.primaryOrigin,
+        expiresAtMs: nowMs + PASSKEY_CHALLENGE_TTL_MS,
+        createdAtMs: nowMs,
+        consumedAtMs: null,
+      });
+
+      res.json({ challengeId, options });
+    } catch (err) {
+      console.error('[passkey] auth/options failed:', err instanceof Error ? err.message : 'unknown');
+      res.status(500).json({ error: 'Could not start passkey sign-in.' });
+    }
+  });
+
+  app.post('/api/passkey/auth/verify', authLimiter, async (req, res) => {
+    const parsed = passkeyAuthVerifySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid passkey assertion.' });
+      return;
+    }
+
+    try {
+      const challengeRecord = await passkeyStore.consumeChallenge(parsed.data.challengeId);
+      if (!isChallengeRecordUsable(challengeRecord, 'authenticate')) {
+        res.status(400).json({ error: 'Passkey challenge expired or invalid. Please try again.' });
+        return;
+      }
+
+      const webauthn = getRequestWebAuthnConfig(req);
+      if (
+        challengeRecord.rpID !== webauthn.rpID ||
+        !webauthn.expectedOrigins.includes(challengeRecord.expectedOrigin)
+      ) {
+        logSecurityEvent('passkey_auth_origin_mismatch', req);
+        res.status(403).json({ error: 'Passkey origin mismatch.' });
+        return;
+      }
+
+      const assertion = parsed.data.response as unknown as AuthenticationResponseJSON;
+      if (!passkeyCredentialIdSchema.safeParse(assertion?.id).success) {
+        res.status(400).json({ error: 'Invalid passkey identifier.' });
+        return;
+      }
+
+      const stored = await passkeyStore.getPasskeyById(assertion.id);
+      if (!stored) {
+        res.status(401).json({ error: 'This passkey is not recognized. Use Google Sign-In instead.' });
+        return;
+      }
+
+      const verification = await verifyAuthenticationResponse({
+        response: assertion,
+        expectedChallenge: challengeRecord.challenge,
+        expectedOrigin: challengeRecord.expectedOrigin,
+        expectedRPID: challengeRecord.rpID,
+        credential: {
+          id: stored.id,
+          publicKey: base64UrlToBytes(stored.publicKeyB64).slice(),
+          counter: stored.counter,
+          transports: stored.transports as AuthenticatorTransport[],
+        },
+        requireUserVerification: true,
+      });
+
+      if (!verification.verified) {
+        logSecurityEvent('passkey_auth_failed', req, { uid: stored.uid.slice(0, 8) });
+        res.status(401).json({ error: 'Passkey signature verification failed.' });
+        return;
+      }
+
+      const role = await activeAdapter.resolveCallerRole(stored.uid, stored.email, true);
+      if (!isAllowedPasskeyRole(role)) {
+        logSecurityEvent('passkey_role_denied', req, { uid: stored.uid.slice(0, 8) });
+        res.status(403).json({ error: 'This account does not have portal access.' });
+        return;
+      }
+
+      const nowMs = Date.now();
+      await passkeyStore.updatePasskeyUsage(
+        stored.id,
+        verification.authenticationInfo.newCounter,
+        nowMs,
+      );
+
+      const mfaRecord = await activeAdapter.getMfaRecord(stored.uid).catch(() => null);
+      const { token: adminSessionToken, claims } = await createSignedSessionToken(
+        {
+          uid: stored.uid,
+          email: stored.email,
+          role,
+          purpose: 'portal_session',
+          mfaVerified: true,
+          mfaVersion: mfaRecord?.mfaVersion ?? 0,
+          authTime: Math.floor(nowMs / 1000),
+        },
+        SESSION_SECRET,
+      );
+
+      let customToken: string | null = null;
+      if (canMintCustomToken) {
+        try {
+          customToken = await adminAuth.createCustomToken(stored.uid, { passkeyVerified: true });
+        } catch (tokenErr) {
+          console.warn(
+            '[passkey] createCustomToken unavailable:',
+            tokenErr instanceof Error ? tokenErr.message : 'unknown',
+          );
+          customToken = null;
+        }
+      }
+
+      logSecurityEvent('passkey_auth_success', req, { uid: stored.uid.slice(0, 8) });
+      res.json({
+        verified: true,
+        uid: stored.uid,
+        email: stored.email,
+        role,
+        adminSessionToken,
+        sessionExpiresAt: claims.exp,
+        customToken,
+        credentialLabel: stored.label,
+      });
+    } catch {
+      logSecurityEvent('passkey_auth_error', req);
+      res.status(401).json({ error: 'Passkey sign-in could not be verified. Use Google Sign-In instead.' });
     }
   });
 

@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  KeyRound,
   Loader2,
   LogIn,
   Mail,
@@ -24,6 +25,7 @@ interface AuthPanelProps {
   title?: string;
   subtitle?: string;
   onGoogleSignIn: () => Promise<boolean | void>;
+  onPasskeySignIn?: (email?: string) => Promise<boolean | void>;
   onEmailSignIn?: (email: string, password: string) => Promise<boolean | void>;
   onEmailSignUp?: (email: string, password: string) => Promise<boolean | void>;
   onPasswordReset?: (email: string) => Promise<boolean | void>;
@@ -44,6 +46,7 @@ export function AuthPanel({
   title,
   subtitle,
   onGoogleSignIn,
+  onPasskeySignIn,
   onEmailSignIn,
   onEmailSignUp,
   onPasswordReset,
@@ -58,6 +61,7 @@ export function AuthPanel({
 }: AuthPanelProps) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -66,7 +70,10 @@ export function AuthPanel({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
   const hasEmailAuth = Boolean(onEmailSignIn || onEmailSignUp || onPasswordReset);
-  const isBusy = busy || signInBusy;
+  const supportsPasskey =
+    typeof window !== 'undefined' && typeof window.PublicKeyCredential !== 'undefined';
+  const showPasskeyButton = Boolean(onPasskeySignIn && supportsPasskey);
+  const isBusy = busy || passkeyBusy || signInBusy;
   const visibleError = errorMsg || externalError;
 
   if (pendingVerificationEmail) {
@@ -303,6 +310,28 @@ export function AuthPanel({
     }
   };
 
+  const handlePasskeyClick = async () => {
+    if (!onPasskeySignIn || isBusy) return;
+    setPasskeyBusy(true);
+    setErrorMsg(null);
+    setResetSent(false);
+    try {
+      const trimmedEmail = email.trim();
+      const ok = await onPasskeySignIn(SIMPLE_EMAIL_RE.test(trimmedEmail) ? trimmedEmail : undefined);
+      if (ok !== false && onAuthComplete) {
+        await onAuthComplete();
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message.trim()
+          ? err.message
+          : 'Passkey sign-in failed. Use Google Sign-In instead.';
+      setErrorMsg(msg);
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
+
   return (
     <GlassCard variant="solid" className="p-6 sm:p-7 space-y-5 rounded-3xl text-start">
       <div className="space-y-3">
@@ -524,7 +553,7 @@ export function AuthPanel({
         onClick={handleGoogleClick}
       >
         <LogIn className="w-4 h-4" />
-        {isBusy
+        {busy || signInBusy
           ? lang === 'dv'
             ? 'ސައިން އިން ވަނީ...'
             : 'Signing In...'
@@ -533,10 +562,36 @@ export function AuthPanel({
             : 'Continue with Google'}
       </Button>
 
+      {showPasskeyButton && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          className="w-full"
+          disabled={isBusy}
+          onClick={handlePasskeyClick}
+        >
+          {passkeyBusy ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <KeyRound className="w-4 h-4" />
+          )}
+          {passkeyBusy
+            ? lang === 'dv'
+              ? 'ޕާސްކީ ޗެކްކުރަނީ...'
+              : 'Verifying Passkey...'
+            : lang === 'dv'
+              ? 'ޕާސްކީއިން ސައިން އިން ކުރައްވާ'
+              : 'Continue with Passkey'}
+        </Button>
+      )}
+
       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
         {lang === 'dv'
-          ? 'ތިޔަ ބޭފުޅާގެ އީމެއިލް ނުވަތަ ގޫގުލް އެކައުންޓް މެދުވެރިކޮށް ރައްކާތެރިކަމާއެކު ސައިން އިން ކުރައްވާ.'
-          : 'Sign in securely using your email address or Google account. Allow browser popups if prompted.'}
+          ? 'ގޫގުލް، އީމެއިލް، ނުވަތަ ޕާސްކީއިން ސައިން އިން ކުރައްވާ.'
+          : showPasskeyButton
+            ? 'Use Google Sign-In or an optional passkey.'
+            : 'Sign in with Google or your email account.'}
       </p>
 
       <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-2 border-t border-slate-900/10 dark:border-white/10">

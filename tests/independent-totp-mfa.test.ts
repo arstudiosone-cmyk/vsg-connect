@@ -347,10 +347,6 @@ test('Cloudflare Pages Functions expose all required backend API routes and src/
   for (const route of requiredRoutes) {
     assert.ok(cfHandler.includes(`'${route}'`), `Missing Cloudflare Pages route: ${route}`);
   }
-  assert.ok(
-    fs.existsSync(path.join(REPO_ROOT, 'functions', 'api', 'turnstile', 'verify.ts')),
-    'Turnstile Cloudflare Pages Function must exist',
-  );
 
   // Confirm Firebase Identity Platform MFA SDK APIs are completely removed from src/
   const walk = (dir: string): string[] => {

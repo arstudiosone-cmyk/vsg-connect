@@ -395,7 +395,7 @@ export function PartnersCarousel({
       className={
         isPreview
           ? 'partner-marquee-section space-y-3 rounded-2xl glass-surface liquid-specular px-3 sm:px-4'
-          : 'partner-marquee-section rounded-3xl glass-surface liquid-specular px-3 sm:px-5 space-y-4'
+          : 'partner-marquee-section rounded-2xl sm:rounded-3xl glass-surface liquid-specular px-3 sm:px-5 space-y-2.5 sm:space-y-4'
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -404,12 +404,12 @@ export function PartnersCarousel({
         </p>
 
         {showControls && (
-          <div className="inline-flex items-center gap-1.5 glass-control rounded-xl p-1">
+          <div className="inline-flex items-center gap-1 sm:gap-1.5 glass-control rounded-xl p-0.5 sm:p-1">
             <button
               type="button"
               onClick={() => stepSlide(-1)}
               aria-label={lang === 'dv' ? 'ކުރީގެ ބައިވެރިޔާ' : 'Previous slide'}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-900/8 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-900/8 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -425,7 +425,7 @@ export function PartnersCarousel({
                     ? 'Resume carousel autoplay'
                     : 'Pause carousel autoplay'
               }
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-teal-700 dark:text-teal-300 hover:bg-teal-500/12 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg inline-flex items-center justify-center text-teal-700 dark:text-teal-300 hover:bg-teal-500/12 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {userPaused || prefersReducedMotion ? (
                 <Play className="w-3.5 h-3.5" />
@@ -437,7 +437,7 @@ export function PartnersCarousel({
               type="button"
               onClick={() => stepSlide(1)}
               aria-label={lang === 'dv' ? 'ޖެހިގެން އޮތް ބައިވެރިޔާ' : 'Next slide'}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-900/8 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-900/8 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

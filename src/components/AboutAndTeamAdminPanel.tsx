@@ -133,6 +133,8 @@ export function AboutAndTeamAdminPanel({
   const [memberPhotoUrl, setMemberPhotoUrl] = useState('');
   const [memberSocialFb, setMemberSocialFb] = useState('');
   const [memberSocialIg, setMemberSocialIg] = useState('');
+  const [memberSocialX, setMemberSocialX] = useState('');
+  const [memberSocialTt, setMemberSocialTt] = useState('');
   const [memberSocialLi, setMemberSocialLi] = useState('');
   const [memberSocialWeb, setMemberSocialWeb] = useState('');
   const [memberPublished, setMemberPublished] = useState(true);
@@ -186,6 +188,8 @@ export function AboutAndTeamAdminPanel({
       setMemberPhotoUrl(member.photoUrl ?? '');
       setMemberSocialFb(member.socialLinks?.facebook ?? '');
       setMemberSocialIg(member.socialLinks?.instagram ?? '');
+      setMemberSocialX(member.socialLinks?.twitter ?? '');
+      setMemberSocialTt(member.socialLinks?.tiktok ?? '');
       setMemberSocialLi(member.socialLinks?.linkedin ?? '');
       setMemberSocialWeb(member.socialLinks?.website ?? '');
       setMemberPublished(member.isPublished);
@@ -198,6 +202,8 @@ export function AboutAndTeamAdminPanel({
       setMemberPhotoUrl('');
       setMemberSocialFb('');
       setMemberSocialIg('');
+      setMemberSocialX('');
+      setMemberSocialTt('');
       setMemberSocialLi('');
       setMemberSocialWeb('');
       setMemberPublished(true);
@@ -220,6 +226,8 @@ export function AboutAndTeamAdminPanel({
       socialLinks: {
         facebook: memberSocialFb,
         instagram: memberSocialIg,
+        twitter: memberSocialX,
+        tiktok: memberSocialTt,
         linkedin: memberSocialLi,
         website: memberSocialWeb,
       },
@@ -1451,28 +1459,38 @@ export function AboutAndTeamAdminPanel({
 
                 <div className="space-y-2">
                   <label className="text-xs font-medium text-slate-600 dark:text-slate-300 block">
-                    Optional Social Links (https://)
+                    Social Media Handles (@handle or https:// URL)
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <FieldInput
-                      value={memberSocialFb}
-                      onChange={(e) => setMemberSocialFb(e.target.value)}
-                      placeholder="Facebook URL"
-                    />
-                    <FieldInput
                       value={memberSocialIg}
                       onChange={(e) => setMemberSocialIg(e.target.value)}
-                      placeholder="Instagram URL"
+                      placeholder="Instagram (@handle or URL)"
+                    />
+                    <FieldInput
+                      value={memberSocialFb}
+                      onChange={(e) => setMemberSocialFb(e.target.value)}
+                      placeholder="Facebook (@handle or URL)"
+                    />
+                    <FieldInput
+                      value={memberSocialX}
+                      onChange={(e) => setMemberSocialX(e.target.value)}
+                      placeholder="X / Twitter (@handle or URL)"
+                    />
+                    <FieldInput
+                      value={memberSocialTt}
+                      onChange={(e) => setMemberSocialTt(e.target.value)}
+                      placeholder="TikTok (@handle or URL)"
                     />
                     <FieldInput
                       value={memberSocialLi}
                       onChange={(e) => setMemberSocialLi(e.target.value)}
-                      placeholder="LinkedIn URL"
+                      placeholder="LinkedIn (@handle or URL)"
                     />
                     <FieldInput
                       value={memberSocialWeb}
                       onChange={(e) => setMemberSocialWeb(e.target.value)}
-                      placeholder="Website URL"
+                      placeholder="Website (https://...)"
                     />
                   </div>
                 </div>

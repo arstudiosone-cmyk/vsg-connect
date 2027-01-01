@@ -88,16 +88,16 @@ export function GlobalSearchModal({
             onClick={(e) => {
               if (e.target === e.currentTarget) onClose();
             }}
-            className="fixed inset-0 z-[80] bg-slate-950/75 flex items-start justify-center p-4 pt-14 sm:pt-20"
+            className="fixed inset-0 z-[80] bg-slate-950/75 flex items-start justify-center p-2.5 pt-10 sm:p-4 sm:pt-20"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.97, y: -12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: -8 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-panel-strong liquid-specular w-full max-w-2xl max-h-[85svh] flex flex-col rounded-3xl overflow-hidden"
+              className="glass-panel-strong liquid-specular w-full max-w-2xl max-h-[86svh] flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden"
             >
-            <div className="p-4 border-b border-slate-900/10 dark:border-white/10 flex items-center gap-3">
+            <div className="p-3 sm:p-4 border-b border-slate-900/10 dark:border-white/10 flex items-center gap-2.5 sm:gap-3">
               <Search className="w-4 h-4 text-teal-500 shrink-0" />
               <FieldInput
                 autoFocus
@@ -126,7 +126,7 @@ export function GlobalSearchModal({
               </button>
             </div>
 
-            <div className="p-4 max-h-[60vh] overflow-y-auto no-scrollbar space-y-5">
+            <div className="p-3 sm:p-4 flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-4 sm:space-y-5">
               {!query.trim() ? (
                 <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-6">
                   {lang === 'dv'

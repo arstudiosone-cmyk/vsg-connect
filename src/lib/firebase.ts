@@ -17,6 +17,7 @@ import {
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
+  signInWithCustomToken,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -153,6 +154,7 @@ export const analyticsPromise: Promise<Analytics | null> =
     : Promise.resolve(null);
 
 export const signInWithGoogle = () => signInWithPopup(auth, googleAuthProvider);
+export const signInWithCustomTokenAuth = (token: string) => signInWithCustomToken(auth, token);
 export const signInWithEmailPassword = (email: string, password: string) =>
   signInWithEmailAndPassword(auth, email.trim(), password);
 export const createAccountWithEmailPassword = (email: string, password: string) =>

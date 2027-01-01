@@ -55,66 +55,65 @@ export function PrivacyConsentManager({
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             aria-label="Cookie and privacy preferences"
-            className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] md:bottom-5 inset-x-3 sm:inset-x-6 z-50 pointer-events-none"
+            className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 inset-x-2.5 sm:inset-x-6 z-50 pointer-events-none"
           >
-            <div className="pointer-events-auto max-w-4xl mx-auto rounded-2xl glass-elevated liquid-specular p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="flex items-start gap-3 min-w-0">
-                <span className="w-9 h-9 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
-                  <Cookie className="w-4 h-4" />
+            <div className="pointer-events-auto max-w-4xl mx-auto rounded-2xl glass-elevated liquid-specular p-3 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
+              <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
+                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl glass-control flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+                  <Cookie className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </span>
-                <div className="space-y-1 text-xs sm:text-[13px] leading-relaxed">
+                <div className="space-y-0.5 sm:space-y-1 text-[11px] sm:text-[13px] leading-snug sm:leading-relaxed">
                   <p className="font-semibold text-slate-900 dark:text-slate-100">
                     Your Privacy Choices
                   </p>
                   <p className="text-slate-600 dark:text-slate-300">
-                    VSG Connect uses essential browser storage for sign-in and security. Optional
-                    analytics stay off unless you choose to enable them. Review our{' '}
+                    Essential storage runs for sign-in &amp; security. Optional analytics stay off
+                    unless enabled.{' '}
                     <button
                       type="button"
                       onClick={() => onOpenPolicy('cookie-policy')}
                       className="text-teal-700 dark:text-teal-300 underline hover:opacity-80 cursor-pointer"
                     >
-                      Cookie Policy
-                    </button>{' '}
-                    and{' '}
+                      Cookies
+                    </button>
+                    {' · '}
                     <button
                       type="button"
                       onClick={() => onOpenPolicy('privacy-policy')}
                       className="text-teal-700 dark:text-teal-300 underline hover:opacity-80 cursor-pointer"
                     >
-                      Privacy Policy
+                      Privacy
                     </button>
-                    .
                   </p>
                 </div>
               </div>
 
               {/* Equal visual weight: Reject Optional, Manage Preferences, Accept Optional */}
-              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <div className="grid grid-cols-3 sm:flex sm:flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
                 <Button
                   size="sm"
                   variant="secondary"
                   onClick={() => commit({ functional: false, analytics: false }, 'banner')}
-                  className="flex-1 sm:flex-none whitespace-nowrap"
+                  className="px-2 sm:px-4 text-[11px] sm:text-xs min-h-[36px] sm:min-h-[40px] whitespace-nowrap"
                 >
-                  Reject Optional
+                  Reject
                 </Button>
                 <Button
                   size="sm"
                   variant="secondary"
                   onClick={openModalWithCurrent}
-                  className="flex-1 sm:flex-none whitespace-nowrap"
+                  className="px-2 sm:px-4 text-[11px] sm:text-xs min-h-[36px] sm:min-h-[40px] whitespace-nowrap"
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  Preferences
+                  <SlidersHorizontal className="w-3 h-3 sm:w-3.5 sm:h-3.5 hidden sm:inline" />
+                  Options
                 </Button>
                 <Button
                   size="sm"
                   variant="primary"
                   onClick={() => commit({ functional: true, analytics: true }, 'banner')}
-                  className="w-full sm:w-auto whitespace-nowrap"
+                  className="px-2 sm:px-4 text-[11px] sm:text-xs min-h-[36px] sm:min-h-[40px] whitespace-nowrap"
                 >
-                  Accept Optional
+                  Accept
                 </Button>
               </div>
             </div>
@@ -137,14 +136,14 @@ export function PrivacyConsentManager({
               onClick={(e) => {
                 if (e.target === e.currentTarget) onClosePreferences();
               }}
-              className="fixed inset-0 z-[90] bg-slate-950/75 flex items-center justify-center p-4"
+              className="fixed inset-0 z-[90] bg-slate-950/75 flex items-center justify-center p-2.5 sm:p-4"
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.97, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97, y: 8 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                className="glass-elevated liquid-specular w-full max-w-xl rounded-3xl p-6 space-y-5 max-h-[90svh] overflow-y-auto no-scrollbar"
+                className="glass-elevated liquid-specular w-full max-w-xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[90svh] overflow-y-auto no-scrollbar"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">

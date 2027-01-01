@@ -307,6 +307,64 @@ export function reorderTeamMembers(
   return next.map((member, idx) => ({ ...member, displayOrder: idx }));
 }
 
+const SOCIAL_BASE_URLS: Partial<Record<keyof TeamMemberSocialLinks, string>> = {
+  facebook: 'https://facebook.com/',
+  instagram: 'https://instagram.com/',
+  twitter: 'https://x.com/',
+  tiktok: 'https://www.tiktok.com/@',
+  linkedin: 'https://www.linkedin.com/in/',
+};
+
+const HANDLE_PATTERN = /^[a-zA-Z0-9._-]{2,64}$/;
+
+export function formatSocialHandleLink(
+  platform: keyof TeamMemberSocialLinks,
+  raw?: string | null,
+): { url: string; handle: string } | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || trimmed.length > 300) return null;
+
+  // Reject unsafe schemes immediately
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.startsWith('javascript:') ||
+    lower.startsWith('data:') ||
+    lower.startsWith('vbscript:')
+  ) {
+    return null;
+  }
+
+  // Case 1: Full URL
+  if (/^https?:\/\//i.test(trimmed)) {
+    const safe = sanitizeExternalUrl(trimmed);
+    if (!safe || safe.startsWith('/')) return null;
+    try {
+      const parsed = new URL(safe);
+      const segs = parsed.pathname.split('/').filter(Boolean);
+      const rawSeg = segs[segs.length - 1] ?? '';
+      if (platform === 'website') {
+        return { url: safe, handle: parsed.hostname.replace(/^www\./i, '') };
+      }
+      const cleanSeg = rawSeg.replace(/^@+/, '');
+      const handle = cleanSeg ? `@${cleanSeg}` : parsed.hostname.replace(/^www\./i, '');
+      return { url: safe, handle };
+    } catch {
+      return null;
+    }
+  }
+
+  // Case 2: @handle or bare username (not for website)
+  if (platform === 'website') return null;
+  const cleanHandle = trimmed.replace(/^@+/, '');
+  if (!HANDLE_PATTERN.test(cleanHandle)) return null;
+  const base = SOCIAL_BASE_URLS[platform];
+  if (!base) return null;
+  return {
+    url: `${base}${encodeURIComponent(cleanHandle)}`,
+    handle: `@${cleanHandle}`,
+  };
+}
+
 export function validateTeamMemberInput(input: {
   name: string;
   position: string;
@@ -352,15 +410,26 @@ export function validateTeamMemberInput(input: {
   }
 
   const socialLinks: TeamMemberSocialLinks = {};
-  const socialKeys: (keyof TeamMemberSocialLinks)[] = ['facebook', 'instagram', 'linkedin', 'website'];
+  const socialKeys: (keyof TeamMemberSocialLinks)[] = [
+    'facebook',
+    'instagram',
+    'twitter',
+    'tiktok',
+    'linkedin',
+    'website',
+  ];
   for (const key of socialKeys) {
     const raw = input.socialLinks?.[key]?.trim();
     if (raw) {
-      const safe = sanitizeExternalUrl(raw);
-      if (!safe || safe.startsWith('/') || safe.length > 300) {
-        errors.push(`Social link (${key}) must start with https:// or http://.`);
+      const formatted = formatSocialHandleLink(key, raw);
+      if (!formatted) {
+        errors.push(
+          key === 'website'
+            ? 'Website link must start with https:// or http://.'
+            : `Social handle (${key}) must be a valid @handle or https:// URL.`,
+        );
       } else {
-        socialLinks[key] = safe;
+        socialLinks[key] = /^https?:\/\//i.test(raw) ? formatted.url : formatted.handle;
       }
     }
   }

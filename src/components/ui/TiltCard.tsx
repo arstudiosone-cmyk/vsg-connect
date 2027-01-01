@@ -88,7 +88,7 @@ export function TiltCard({
       onPointerMove={enabled ? handlePointerMove : undefined}
       onPointerLeave={enabled ? handlePointerLeave : undefined}
       className={cn(
-        'relative will-change-transform transition-[transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] data-[tilting=true]:duration-75 group/tilt',
+        'relative will-change-transform transition-[transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] data-[tilting=true]:duration-100 group/tilt',
         className,
       )}
     >
@@ -96,7 +96,7 @@ export function TiltCard({
       {enabled && glare && (
         <div
           aria-hidden="true"
-          className="tilt-sheen pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 group-data-[tilting=true]/tilt:opacity-100 transition-opacity duration-200 z-20"
+          className="tilt-sheen pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 group-data-[tilting=true]/tilt:opacity-100 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-20"
         />
       )}
     </div>

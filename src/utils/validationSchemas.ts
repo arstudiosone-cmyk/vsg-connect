@@ -172,6 +172,40 @@ export const mfaRecoveryCodeApiSchema = z.object({
     .regex(/^[A-Za-z0-9\-\s]+$/, 'Recovery code contains invalid characters.'),
 });
 
+export const passkeyRegisterOptionsSchema = z.object({
+  label: z.string().trim().max(64).optional(),
+});
+
+export const passkeyRegisterVerifySchema = z.object({
+  challengeId: z.string().trim().min(8).max(128),
+  label: z.string().trim().max(64).optional(),
+  response: z.record(z.string(), z.unknown()),
+});
+
+export const passkeyAuthOptionsSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .max(180)
+    .refine((v) => !v || SAFE_EMAIL_RE.test(v), {
+      message: 'Please enter a valid email address.',
+    })
+    .optional()
+    .or(z.literal('')),
+});
+
+export const passkeyAuthVerifySchema = z.object({
+  challengeId: z.string().trim().min(8).max(128),
+  response: z.record(z.string(), z.unknown()),
+});
+
+export const passkeyCredentialIdSchema = z
+  .string()
+  .trim()
+  .min(8)
+  .max(512)
+  .regex(/^[A-Za-z0-9\-_]+$/, 'Invalid passkey identifier.');
+
 export function validateWithZod<T>(
   schema: z.ZodType<T>,
   input: unknown,
