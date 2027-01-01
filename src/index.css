@@ -6,7 +6,7 @@
     --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-    --font-thaana: 'Faruma', 'MV Boli', system-ui, sans-serif;
+    --font-thaana: 'Faruma', 'MV Faseyha', 'MV Boli', 'Noto Sans Thaana', system-ui, sans-serif;
 
     --glass-blur: 18px;
     --glass-blur-strong: 22px;
@@ -136,14 +136,29 @@
   }
 
   :lang(dv),
+  [lang="dv"],
   [dir="rtl"],
   .font-thaana {
     font-family: var(--font-thaana);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
   }
 
   :lang(dv) p,
-  :lang(dv) li {
-    line-height: 1.85;
+  :lang(dv) li,
+  :lang(dv) button,
+  :lang(dv) a,
+  [lang="dv"] p,
+  [lang="dv"] li {
+    line-height: 1.9;
+  }
+
+  :lang(dv) input,
+  :lang(dv) textarea,
+  [lang="dv"] input,
+  [lang="dv"] textarea {
+    font-family: var(--font-thaana);
+    text-align: start;
   }
 
   .ltr-isolate {
