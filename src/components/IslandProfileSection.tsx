@@ -1,20 +1,12 @@
-import { Compass, Info, MapPin } from 'lucide-react';
+import { ExternalLink, MapPin } from 'lucide-react';
 import {
   AUTHENTIC_IMAGES,
   DEFAULT_GOIDHOO_PHOTO_CREDIT,
-  GOIDHOO_COORDS,
-  resolveAuthenticGoidhooImage,
 } from '../data/goidhooAuthentic';
 import type { IslandPlace, Language, SiteConfigPayload } from '../types/vsg';
 import { pickLocalizedText } from '../utils/vsgLogic';
 import { ResilientImage } from './ResilientImage';
-import { GlassCard, SectionHeader } from './ui/GlassPrimitives';
-import { TiltCard } from './ui/TiltCard';
-import {
-  PublicMediaAperture,
-  PublicReveal,
-  PublicScrollDriftItem,
-} from './public/PublicMotion';
+import { PublicReveal } from './public/PublicMotion';
 
 interface IslandProfileSectionProps {
   lang: Language;
@@ -24,6 +16,9 @@ interface IslandProfileSectionProps {
   onSelectPlace: (place: IslandPlace) => void;
 }
 
+const MINISTRY_GUESTHOUSE_REGISTER =
+  'https://www.tourism.gov.mv/en/registered/facilities/filter-i326';
+
 export function IslandProfileSection({
   lang,
   about,
@@ -31,81 +26,83 @@ export function IslandProfileSection({
   blockOrder,
   onSelectPlace,
 }: IslandProfileSectionProps) {
-  const order =
-    blockOrder && blockOrder.length > 0
-      ? blockOrder.filter((key) => key !== 'map')
-      : ['facts', 'history_tourism', 'landmarks'];
+  const isDv = lang === 'dv';
+  const order = blockOrder?.length
+    ? blockOrder.filter((key) => ['facts', 'history_tourism', 'landmarks'].includes(key))
+    : ['facts', 'history_tourism', 'landmarks'];
+
+  const attractionIds = [
+    'goidhoo-kulhi-mangrove',
+    'goidhoo-house-reef-beach',
+    'goidhoo-agricultural-farms',
+    'goidhoo-bodu-magu',
+  ];
+  const attractions = attractionIds
+    .map((id) => places.find((place) => place.id === id))
+    .filter((place): place is IslandPlace => Boolean(place));
+
+  const attractionCopy: Record<string, { titleEn: string; titleDv: string; summaryEn: string; summaryDv: string; image: string; categoryEn: string; categoryDv: string }> = {
+    'goidhoo-kulhi-mangrove': {
+      titleEn: 'Futtaru Ashi & the island wetlands',
+      titleDv: 'ފުއްޓަރު އަށި އަދި ކުޅި ސަރަޙައްދު',
+      summaryEn: 'A small nature spot associated with Goidhoo’s mangrove landscape. Visit respectfully and check local access before entering sensitive wetland areas.',
+      summaryDv: 'ގޮއިދޫގެ ކަނޑޫފާ އަދި ކުޅި ތިމާވެށީގެ ތަނެއް. ތަނަށް ވަދެވޭނެ ގޮތް މަހައްޗަށް ކައުންސިލާއި ރަށު މީހުންނާ ކަނޑައަޅާށެވެ.',
+      image: AUTHENTIC_IMAGES.kulhiMangrove,
+      categoryEn: 'Nature',
+      categoryDv: 'ޤުދުރަތް',
+    },
+    'goidhoo-house-reef-beach': {
+      titleEn: 'Goidhoo lagoon & reef',
+      titleDv: 'ގޮއިދޫ ފަރާއި ލަގޫން',
+      summaryEn: 'Explore the island shoreline and surrounding reef only in safe sea conditions. Arrange any snorkelling or boat trip with a local operator; do not touch coral or marine life.',
+      summaryDv: 'ރަށު ގޮނޑުދޮށާއި ފަރު ބަލާލުމަށް ހަރުދަނާ ކަނޑު ހާލަތެއްގައި ދަތުރުކުރާށެވެ. ސްނޯކަލިންގ ނުވަތަ ދޯނިދަތުރަކަށް ރަށު ޚިދުމަތެއް ހޯދާށެވެ.',
+      image: AUTHENTIC_IMAGES.reefLagoon,
+      categoryEn: 'Coast & marine life',
+      categoryDv: 'ކަނޑާއި ފަރު',
+    },
+    'goidhoo-agricultural-farms': {
+      titleEn: 'Goidhoo farms',
+      titleDv: 'ގޮއިދޫ ދަނޑުބިންތައް',
+      summaryEn: 'Goidhoo is known for its farming and fresh produce. Ask local growers whether a farm visit can be arranged; access is by permission.',
+      summaryDv: 'ގޮއިދޫއަކީ ދަނޑުވެރިކަމާއި ތާޒާ މޭވާއާއި ތަރުކާރީއަށް ފާހަގަކޮށްލެވޭ ރަށެކެވެ. ދަނޑަށް ޒިޔާރަތެއް ކުރެވޭނަމަ ދަނޑުވެރިންނާ ގުޅާށެވެ.',
+      image: AUTHENTIC_IMAGES.agricultureFarms,
+      categoryEn: 'Agriculture',
+      categoryDv: 'ދަނޑުވެރިކަން',
+    },
+    'goidhoo-bodu-magu': {
+      titleEn: 'Bodu Magu & local island life',
+      titleDv: 'ބޮޑު މަގު އަދި ރަށު ދިރިއުޅުން',
+      summaryEn: 'Walk the island’s main road to see everyday Goidhoo: homes, small shops, neighbourhoods and the pace of a northern Maldivian community.',
+      summaryDv: 'ރަށު މައި މަގުން ދަތުރުކޮށް ގޮއިދޫގެ ދުވަހުގެ ދިރިއުޅުން، ގެތައް، ފިހާރަތައް އަދި މުޖުތަމަޢު ބަލާލާށެވެ.',
+      image: AUTHENTIC_IMAGES.boduMagu,
+      categoryEn: 'Island culture',
+      categoryDv: 'ރަށު ސަގާފަތް',
+    },
+  };
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8 sm:space-y-10">
       {order.map((blockKey) => {
         if (blockKey === 'facts') {
           return (
             <PublicReveal key="facts">
-              <section aria-label="Shaviyani Goidhoo profile metrics" className="space-y-4 scroll-mt-24">
-                <SectionHeader
-                  kicker={lang === 'dv' ? 'ރަށުގެ ތަފާސްހިސާބު' : 'Island Profile'}
-                  title={
-                    lang === 'dv'
-                      ? 'ށ. ގޮއިދޫގެ އަސާސީ މަޢުލޫމާތު'
-                      : 'Shaviyani Goidhoo Key Facts'
-                  }
-                  description={pickLocalizedText(lang, about.introEn, about.introDv)}
-                />
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  {[
-                    {
-                      labelEn: '2022 Census Population',
-                      labelDv: '2022 ބޯހިމެނުމުގެ އާބާދީ',
-                      value: String(GOIDHOO_COORDS.census2022Population),
-                      sub: '2014: 497 · 2006: 416',
-                      subLtr: true,
-                    },
-                    {
-                      labelEn: 'Geographic Coordinates',
-                      labelDv: 'ޖިއޮގްރަފީ ކޯޑިނޭޓްސް',
-                      value: `${GOIDHOO_COORDS.lat.toFixed(4)}° N`,
-                      sub: `${GOIDHOO_COORDS.lng.toFixed(4)}° E`,
-                      subLtr: true,
-                    },
-                    {
-                      labelEn: 'Dimensions & Area',
-                      labelDv: 'ބޮޑުމިން',
-                      value: `${GOIDHOO_COORDS.lengthKm} × ${GOIDHOO_COORDS.widthKm} km`,
-                      sub: `~${GOIDHOO_COORDS.areaHectares} hectares`,
-                      subLtr: true,
-                    },
-                    {
-                      labelEn: 'Distance from Malé',
-                      labelDv: 'މާލެއާ ދުރުމިން',
-                      value: `${GOIDHOO_COORDS.distanceFromMaleKm} km`,
-                      sub: lang === 'dv' ? 'އުތުރު ސަރަޙައްދު' : 'Northern Atolls',
-                      subLtr: false,
-                    },
-                  ].map((item, idx) => (
-                    <PublicReveal key={item.labelEn} index={idx} yOffset={12} className="h-full">
-                    <GlassCard variant="dashboard" className="p-5 h-full flex flex-col justify-between gap-1">
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {lang === 'dv' ? item.labelDv : item.labelEn}
-                      </p>
-                      <p className="text-lg sm:text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                        <span dir="ltr" className="ltr-isolate">
-                          {item.value}
-                        </span>
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                        {item.subLtr ? (
-                          <span dir="ltr" className="ltr-isolate">
-                            {item.sub}
-                          </span>
-                        ) : (
-                          item.sub
-                        )}
-                      </p>
-                    </GlassCard>
-                    </PublicReveal>
-                  ))}
-                </div>
+              <section aria-label="About Shaviyani Goidhoo" className="max-w-4xl space-y-3 scroll-mt-24">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-600 dark:text-teal-400">
+                  {isDv ? 'ށ. ޝަވިޔާނީ' : 'SHAVIYANI ATOLL · MALDIVES'}
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
+                  {isDv ? 'ގޮއިދޫގެ އަސާސީ ތަޖުރިބާ' : 'A closer look at Shaviyani Goidhoo'}
+                </h2>
+                <p className="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                  {isDv
+                    ? 'ށ. ގޮއިދޫ އުތުރު މޯލްޑިވްސްގެ ށ. އަތޮޅުގައިވާ އެއް އާބާދީ ރަށެކެވެ. މި ރަށަކީ ދަނޑުވެރިކަމާއި، ކަނޑުފާއި، ކަނޑާއި ގުޅިފައިވާ ދިރިއުޅުމާއި މުޖުތަމަޢުގެ ވައިބަވައި ދައްކުވާ ރަށެކެވެ.'
+                    : 'Sh. Goidhoo is an inhabited island in Shaviyani Atoll, in the northern Maldives. Its character is shaped by working farms, a quiet coastline, mangrove and wetland habitats, and a close-knit island community.'}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <span dir="ltr" className="ltr-isolate">6.4301° N, 72.9298° E</span>
+                  {' · '}
+                  {isDv ? 'އާބާދީ: 592 (2022 ބޯހިމެނުން)' : 'Population: 592 (2022 Census)'}
+                </p>
               </section>
             </PublicReveal>
           );
@@ -113,150 +110,101 @@ export function IslandProfileSection({
 
         if (blockKey === 'history_tourism') {
           return (
-            <div key="history_tourism" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <PublicReveal className="h-full">
-                <TiltCard className="h-full rounded-2xl" maxTiltDeg={3.2}>
-                <GlassCard
-                  variant="dashboard"
-                  className="overflow-hidden h-full flex flex-col justify-between group"
-                >
-                  <div>
-                    <PublicMediaAperture depth={12} className="h-48 sm:h-52">
-                      <ResilientImage
-                        src={AUTHENTIC_IMAGES.agricultureFarms}
-                        alt="Maldives GAP-certified farms on Shaviyani Goidhoo"
-                        className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.035]"
-                      />
-                    </PublicMediaAperture>
-                    <div className="px-6 pt-2 text-[10.5px] text-slate-500 dark:text-slate-400 text-end">
-                      <span dir="ltr" className="ltr-isolate">
-                        {DEFAULT_GOIDHOO_PHOTO_CREDIT}
-                      </span>
-                    </div>
-                    <div className="p-6 pt-3 space-y-3">
-                      <div className="flex items-center gap-2 text-teal-700 dark:text-teal-300 text-sm font-semibold">
-                        <Compass className="w-4 h-4" />
-                        <span>
-                          {lang === 'dv'
-                            ? 'ތާރީޚާއި ދަނޑުވެރިކަން'
-                            : 'Island History & Agriculture'}
-                        </span>
-                      </div>
-                      <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {pickLocalizedText(lang, about.historyEn, about.historyDv)}
-                      </p>
-                    </div>
+            <PublicReveal key="history_tourism">
+              <section className="border-y border-slate-200 dark:border-white/10 py-5 sm:py-6">
+                <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 md:items-center">
+                  <div className="max-w-3xl space-y-2">
+                    <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                      {isDv ? 'ރަށުގެ ދިރިއުޅުން އަދި ފަތުރުވެރިކަން' : 'Local life, not a resort itinerary'}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {isDv
+                        ? 'ގޮއިދޫގައި ދަނޑުވެރިކަން، މަސްވެރިކަން، ރަށު ކުޑަ ފިހާރަތަކާއި ކެފޭތައް ދުވަހުގެ ދިރިއުޅުމުގެ ބައެކެވެ. ފަތުރުވެރިން ރަށު މީހުންގެ އިޒުނަ ހޯދައި ދަނޑުތަކާއި ކަނޑުފާތަކަށް ޒިޔާރަތް ކުރެވޭނެއެވެ.'
+                        : 'The island is best experienced slowly: take a walk, meet local growers, enjoy island cafés and ask locally about beach, reef or boat visits. Farm visits and marine trips should be arranged with residents or a licensed operator rather than assumed to be open-access activities.'}
+                    </p>
                   </div>
-                </GlassCard>
-                </TiltCard>
-              </PublicReveal>
-
-              <PublicReveal delay={0.08} className="h-full">
-                <TiltCard className="h-full rounded-2xl" maxTiltDeg={3.2}>
-                <GlassCard
-                  variant="dashboard"
-                  className="overflow-hidden h-full flex flex-col justify-between group"
-                >
-                  <div>
-                    <PublicMediaAperture depth={12} className="h-48 sm:h-52">
-                      <ResilientImage
-                        src={AUTHENTIC_IMAGES.beachJoali}
-                        alt="Quiet coastal shade and joalis in Shaviyani Goidhoo"
-                        className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.035]"
-                      />
-                    </PublicMediaAperture>
-                    <div className="px-6 pt-2 text-[10.5px] text-slate-500 dark:text-slate-400 text-end">
-                      <span dir="ltr" className="ltr-isolate">
-                        {DEFAULT_GOIDHOO_PHOTO_CREDIT}
-                      </span>
-                    </div>
-                    <div className="p-6 pt-3 space-y-3">
-                      <div className="flex items-center gap-2 text-teal-700 dark:text-teal-300 text-sm font-semibold">
-                        <Info className="w-4 h-4" />
-                        <span>
-                          {lang === 'dv'
-                            ? 'ފަތުރުވެރިކަމުގެ މަޢުލޫމާތު'
-                            : 'Local Tourism & Hospitality'}
-                        </span>
-                      </div>
-                      <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {pickLocalizedText(lang, about.tourismEn, about.tourismDv)}
-                      </p>
-                    </div>
+                  <div className="text-sm text-slate-500 dark:text-slate-400 md:text-end">
+                    <p className="font-semibold text-slate-800 dark:text-slate-200">
+                      {isDv ? 'ގެސްޓްހައުސްތައް' : 'Registered stays'}
+                    </p>
+                    <p>{isDv ? 'ވަގުތުން ވަގުތަށް ބަދަލުވެދާނެ' : 'Check current availability before travel'}</p>
+                    <a
+                      href={MINISTRY_GUESTHOUSE_REGISTER}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1 text-teal-700 dark:text-teal-300 hover:underline"
+                    >
+                      {isDv ? 'ވުޒާރާގެ ރަޖިސްޓަރީ ބައްލަވާ' : 'Ministry of Tourism register'}
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
                   </div>
-                </GlassCard>
-                </TiltCard>
-              </PublicReveal>
-            </div>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  {isDv
+                    ? 'ރަޖިސްޓަރީގެ ތަފްޞީލްތައް ބަދަލުވެދާނެ؛ ދަތުރުކުރުމުގެ ކުރިން ގެސްޓްހައުސްއާ ގުޅާށެވެ.'
+                    : 'The Ministry register currently lists four home stays in Goidhoo: 3 in 1 Oasis, Autumn Villa, Stay Sh. Goidhoo and Turtle Retreat. Listings and availability can change.'}
+                </p>
+              </section>
+            </PublicReveal>
           );
         }
 
         if (blockKey === 'landmarks') {
           return (
-            <section key="landmarks" className="space-y-4">
-              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100">
-                {lang === 'dv'
-                  ? 'ރަށުގެ މުހިންމު އިދާރާތަކާއި ތަންތަން'
-                  : 'Verified Civic & Island Landmarks'}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {places.map((place, idx) => {
-                  const resolved = resolveAuthenticGoidhooImage(place.imageUrl, place.imageCredit);
-                  const credit = resolved.credit || DEFAULT_GOIDHOO_PHOTO_CREDIT;
+            <section key="landmarks" aria-label="Things to see in Shaviyani Goidhoo" className="space-y-4">
+              <div className="max-w-3xl space-y-1">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-600 dark:text-teal-400">
+                  {isDv ? 'ބަލާލަން ޖެހޭ ތަންތަން' : 'PLACES TO EXPLORE'}
+                </p>
+                <h3 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100">
+                  {isDv ? 'ގޮއިދޫގެ ތަމްސީލީ ތަންތަން' : 'Discover the island'}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  {isDv ? 'ރަށުގެ ޤުދުރަތީ ތަންތަނާއި ދިރިއުޅުމާ ގުޅޭ ތަންތަން.' : 'A short list of real places and experiences rooted in Goidhoo’s landscape and everyday life.'}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {attractions.map((place, index) => {
+                  const copy = attractionCopy[place.id];
+                  if (!copy) return null;
                   return (
-                    <PublicScrollDriftItem key={place.id} index={idx} intensity={0.45} className="h-full">
-                      <TiltCard className="h-full rounded-2xl" maxTiltDeg={3.6}>
+                    <PublicReveal key={place.id} index={index} yOffset={10} className="h-full">
                       <button
                         type="button"
                         onClick={() => onSelectPlace(place)}
-                        className="w-full h-full glass-dashboard rounded-2xl overflow-hidden text-start hover:border-teal-500/35 active:scale-[0.99] transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer flex flex-col justify-between group"
+                        className="group w-full h-full overflow-hidden rounded-xl border border-slate-200 bg-white text-start transition-colors hover:border-teal-500/50 dark:border-white/10 dark:bg-[#0b1623] dark:hover:border-teal-400/40"
                       >
-                        <div className="w-full">
-                          <div className="relative aspect-[4/3] w-full overflow-hidden">
-                            <ResilientImage
-                              src={resolved.url}
-                              alt={place.nameEn}
-                              className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]"
-                              fallbackLabel={place.nameEn}
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-0 bg-gradient-to-t from-slate-950/32 via-transparent to-transparent pointer-events-none"
-                            />
-                          </div>
-                          <div className="px-4 py-2 border-b border-slate-900/8 dark:border-white/8 text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            <span dir="ltr" className="ltr-isolate">
-                              {lang === 'dv' ? 'ފޮޓޯ: ' : 'Photo: '}
-                              {credit}
-                            </span>
-                          </div>
+                        <div className="aspect-[16/10] overflow-hidden">
+                          <ResilientImage
+                            src={copy.image}
+                            alt={copy.titleEn}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
+                          />
                         </div>
-                        <div className="p-4 space-y-2 flex-1 flex flex-col justify-start">
-                          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-                            <span className="capitalize font-medium text-teal-600 dark:text-teal-400">
-                              {place.category}
-                            </span>
-                            <span
-                              dir="ltr"
-                              className="font-mono tabular-nums inline-flex items-center gap-1 ltr-isolate shrink-0"
-                            >
-                              <MapPin className="w-3 h-3 text-teal-500 shrink-0" />
-                              {place.latitude.toFixed(4)}, {place.longitude.toFixed(4)}
-                            </span>
-                          </div>
-                          <h3 className="text-[15px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
-                            {pickLocalizedText(lang, place.nameEn, place.nameDv)}
-                          </h3>
-                          <p className="text-xs sm:text-[13px] leading-relaxed text-slate-600 dark:text-slate-400 line-clamp-3">
-                            {pickLocalizedText(lang, place.summaryEn, place.summaryDv)}
+                        <div className="space-y-2 p-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">
+                            {isDv ? copy.categoryDv : copy.categoryEn}
                           </p>
+                          <h4 className="text-base font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                            {isDv ? copy.titleDv : copy.titleEn}
+                          </h4>
+                          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                            {isDv ? copy.summaryDv : copy.summaryEn}
+                          </p>
+                          <span className="inline-flex items-center gap-1 text-xs text-teal-700 dark:text-teal-300">
+                            <MapPin className="h-3.5 w-3.5" />
+                            {isDv ? 'މެޕްގައި ބަލާ' : 'View on island map'}
+                          </span>
                         </div>
                       </button>
-                      </TiltCard>
-                    </PublicScrollDriftItem>
+                    </PublicReveal>
                   );
                 })}
               </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {isDv ? 'ފޮޓޯ ކްރެޑިޓް: ' : 'Island photo credit: '}
+                <span dir="ltr" className="ltr-isolate">{DEFAULT_GOIDHOO_PHOTO_CREDIT}</span>
+              </p>
             </section>
           );
         }
