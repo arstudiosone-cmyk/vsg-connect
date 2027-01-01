@@ -1487,7 +1487,7 @@ function AppShell() {
   const appInitReady = publicReady && authReady;
 
   return (
-    <div className="relative isolate min-h-[100svh] w-full overflow-x-clip bg-[#f2f6f5] dark:bg-[#050d16] text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="vsg-public-shell relative isolate min-h-[100svh] w-full overflow-x-clip bg-[#f2f6f5] dark:bg-[#050d16] text-slate-900 dark:text-slate-100 flex flex-col">
       <div aria-hidden="true" className="vsg-aurora-bg" />
       {!splashDone && (
         <SplashScreen
